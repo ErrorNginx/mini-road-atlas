@@ -23,7 +23,7 @@ _TODO (Phase 4): mermaid diagram._ The plan is in [docs/PRD.md](docs/PRD.md) §7
 cp .env.example .env        # set POSTGRES_PASSWORD and CENSUS_API_KEY
 make build                  # build Docker images
 make up                     # start PostGIS (host port 5433)
-make versions               # print tool versions, check host QGIS == container QGIS
+make versions               # print tool versions, check host QGIS == container QGIS (4.4.0)
 make test
 make atlas                  # TODO: not implemented yet
 ```

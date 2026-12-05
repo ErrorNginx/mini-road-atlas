@@ -4,8 +4,8 @@
 atlas:
   title: "Mini Road Atlas — Southern New England"
   crs: "EPSG:5070"            # NAD83 / Conus Albers, metres
-  tiger_year: null            # set after vintage decision (docs/VERIFICATION.md §3)
-  acs_year: null              # ACS 5-year vintage; must match tiger_year geography
+  tiger_year: 2024            # one Census vintage for TIGER/Line + Cartographic Boundary (docs/VERIFICATION.md §3)
+  acs_year: 2024              # ACS 5-year vintage; must match tiger_year geography
 
 pages:
   # Map frame size in inches [width, height]. Assumption; tuned in Phase 2.

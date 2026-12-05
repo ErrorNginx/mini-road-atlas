@@ -11,7 +11,7 @@ Labels: **[checked: source]** = verified against the named source on the date ab
 
 ---
 
-## 1. QGIS version (PRD K3, K4) — [decision pending]
+## 1. QGIS version (PRD K3, K4) — decided: 4.4.0
 
 | Item | Finding | Source |
 |---|---|---|
@@ -36,7 +36,9 @@ Risks: 4.4.0 is a `.0` release (released 2026-11-20). Mitigation: pin exactly 4.
 
 Fallback: 3.44.16 (`qgis/qgis:3.44.16-resolute` + `ubuntu-ltr` repo) if 4.4.0 shows a blocking bug.
 
-**Status: not pinned.** `docker-compose.yml` holds `QGIS_TAG: AWAITING-APPROVAL` and `make build` skips the qgis image until approved.
+**Status: approved by the owner on 2026-12-05 and pinned.** Docker: `qgis/qgis:4.4.0-resolute@sha256:193cda86c4eb89d39c3dc7adcdeb60500908eb9baa87b3939e20ed04707cc514` (PyQGIS reports `4.4.0-Auckland`). Host: apt pin `1:4.4.0+44resolute` (docs/HOST_SETUP.md).
+
+Image note: `qgis/qgis` sets `PYTHONPATH=/usr/share/qgis/python` (PyQGIS lives there, Python 3.14). The compose file keeps that path first, because the repo's own `qgis/` folder on `/work` would otherwise hide the `qgis` package.
 
 ## 2. PostGIS image
 
@@ -46,7 +48,7 @@ Fallback: 3.44.16 (`qgis/qgis:3.44.16-resolute` + `ubuntu-ltr` repo) if 4.4.0 sh
 | Pin | `postgis/postgis:18-3.7@sha256:50e0ff06abeb94b6722ec9b64ae06adea4271b0c7f200934b81be72a2d7a827a` (the tag itself is rolling, so the digest is the real pin) | [checked: `docker image inspect`] |
 | PG 18 data dir | `PGDATA=/var/lib/postgresql/18/docker`, image volume `/var/lib/postgresql` → the named volume is mounted at `/var/lib/postgresql`. | [checked: image config] |
 
-## 3. Census vintages — [decision pending]
+## 3. Census vintages — decided: 2024
 
 | Item | Finding | Source |
 |---|---|---|
@@ -62,7 +64,7 @@ using `TIGER2024` for roads/COUSUB/PLACE/AREAWATER and `GENZ2024` for state/coun
 boundaries. Switch everything to 2025 together if ACS 2025 5-year is in the API when
 Phase 1 starts. Mixing TIGER 2026 roads with 2024 places is possible (roads have no
 GEOID join), but one vintage is easier to explain and audit.
-`config/regions.yaml` keeps `null` until this is approved.
+**Approved by the owner on 2026-12-05:** `tiger_year: 2024`, `acs_year: 2024` in `config/regions.yaml`.
 
 ## 4. URL patterns (PRD §16)
 

@@ -23,8 +23,9 @@ Phase prompts: `docs/PROMPTS.md`. One phase per session; stop after each phase.
 3. **Pin all versions** (Docker images by tag + digest, pip with `==`, apt with `=`).
 4. **Secrets:** `.env`, `.pgpass`, `secrets/*` are git-ignored; `.env.example` is provided;
    gitleaks pre-commit hook (`make hooks`, `make secret-scan`).
-5. **Never `git push`.** Local commits are fine, messages in English. At the end of a
-   session give Agus the `git`/`gh` commands to run himself.
+5. **Push only when Agus asks** (remote: `github.com/ErrorNginx/mini-road-atlas`, public).
+   Commit messages in English. **No Claude/AI attribution** in commits or PRs
+   (no `Co-Authored-By` trailer): Agus is the only author of this portfolio.
 6. Raw downloads go to `data/raw/` (git-ignored) with `manifest.json` (URL, size, sha256,
    download time). Downloads are **idempotent**: skip files whose sha256 matches.
 7. Every SQL lives in a numbered file in `etl/sql/`; no lost ad-hoc queries. Transforms are
@@ -41,7 +42,7 @@ Phase prompts: `docs/PROMPTS.md`. One phase per session; stop after each phase.
 1. Files created/changed. 2. Pinned versions + sources ([dicek] vs [asumsi]).
 3. Verification & test results (real numbers). 4. New GIS concepts (1–3 sentences + analogy).
 5. Decisions needing approval, risks, unfinished items. 6. Proposed PRD corrections.
-7. `git` commands for Agus to run.
+7. `git` commands / what was committed and pushed.
 
 ## Practical notes
 - `make help` lists targets. `make up` before anything that needs the database.

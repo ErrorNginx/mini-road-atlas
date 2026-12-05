@@ -5,8 +5,7 @@ Run these yourself; they need `sudo` for the QGIS part.
 
 > The QGIS version below must equal the Docker tag in `docker-compose.yml`
 > (`QGIS_TAG`). `make versions` fails when they differ.
-> **Do not run section 1 until the QGIS version is approved** (docs/VERIFICATION.md §1).
-> Commands assume the recommended **4.4.0**. For the 3.44.16 fallback, use
+> Approved version: **4.4.0** (docs/VERIFICATION.md §1). For the 3.44.16 fallback, use
 > `https://qgis.org/debian-ltr` and version `1:3.44.16+44resolute`.
 
 ## 1. QGIS desktop, exact version (Ubuntu 26.04 "resolute")
