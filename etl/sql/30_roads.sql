@@ -3,7 +3,8 @@
 -- FEATNAMES lists every name of each edge (TLID); feature -> edges -> all names
 -- recovers the route numbers. Class = highest route found; ref = the number of that
 -- class that covers the most edges (ties: lowest number). See docs/DECISIONS.md D3.
--- psql vars: simplify_m (tolerance for geom_overview).
+-- psql vars: simplify_m (tolerance for geom_overview), display_m (tolerance for geom:
+-- 10 m is 0.02 mm at 1:500,000, invisible, but cuts the vertex count about 8x).
 CREATE TEMP TABLE route_names AS
 SELECT r.gid, a.tlid,
        CASE WHEN a.fullname ~ '^I- ?\d'      THEN 1
@@ -37,7 +38,8 @@ SELECT r.gid::bigint AS road_id,
        coalesce(rr.ref_ambiguous, false) AS ref_ambiguous,
        r.fullname AS name,
        r.mtfcc, r.rttyp, r.linearid,
-       r.geom::geometry(MultiLineString, 5070) AS geom,
+       ST_Multi(ST_SimplifyPreserveTopology(r.geom, :display_m))::geometry(MultiLineString, 5070)
+         AS geom,
        ST_Multi(ST_SimplifyPreserveTopology(r.geom, :simplify_m))::geometry(MultiLineString, 5070)
          AS geom_overview
 FROM raw.tiger_roads r

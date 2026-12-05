@@ -31,11 +31,12 @@ def main() -> int:
     print(f"transform for: {states}")
     psql("10_carto_init.sql")
     psql("20_boundaries.sql", states=states)
-    psql("30_roads.sql", simplify_m=f["overview_simplify_m"])
+    psql("30_roads.sql", simplify_m=f["overview_simplify_m"], display_m=f["display_simplify_m"])
     psql("40_places.sql", rank_breaks=",".join(map(str, cfg.rank_breaks)))
     psql("50_poi.sql", poi_max_dist_m=f["poi_max_dist_m"], fuel_max_dist_m=f["fuel_max_dist_m"],
          fuel_min_spacing_m=f["fuel_min_spacing_m"])
-    psql("60_water.sql", water_min_area_m2=f["water_min_area_m2"])
+    psql("60_water.sql", water_min_area_m2=f["water_min_area_m2"],
+         display_m=f["display_simplify_m"])
     psql("70_byways.sql")
     t = time.time()
     pages.main()

@@ -10,6 +10,7 @@ x-workdirs: &workdirs
   - ./data:/work/data
   - ./output:/work/output
   - ./docs:/work/docs
+  - ./DATA_SOURCES.md:/work/DATA_SOURCES.md:ro
 
 services:
   postgis:

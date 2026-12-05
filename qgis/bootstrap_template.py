@@ -285,8 +285,11 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
     # places: dot size and label size by rank (PRD §9.2 item 5); labels only for rank <= max_rank_shown
     lyr = pg_layer("places", "places", "place_id", "Point", where=f"\"rank\" <= {cfg.max_rank_shown}")
     dot = {1: 2.6, 2: 2.0, 3: 1.5, 4: 1.1}
-    label = {1: (11, "Bold", 9, True), 2: (8.5, "Bold", 8, True), 3: (7.5, "Regular", 5),
-             4: (6.5, "Regular", 4)}
+    # force=True for every shown rank: a place in the index MUST be labelled on its page
+    # (PRD §8.5; tests/test_output.py checks it). Without it QGIS silently dropped
+    # Newport, Barrington, Richmond and Smithfield behind state-route shields.
+    label = {1: (11, "Bold", 9, True), 2: (8.5, "Bold", 8, True), 3: (7.5, "Regular", 5, True),
+             4: (6.5, "Regular", 4, True)}
     breaks = cfg.rank_breaks
     desc = {1: f"{breaks[0]:,}+", 2: f"{breaks[1]:,}–{breaks[0] - 1:,}",
             3: f"{breaks[2]:,}–{breaks[1] - 1:,}", 4: f"under {breaks[2]:,}"}

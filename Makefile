@@ -68,11 +68,11 @@ render: ## 04: validate the template, then render every page with headless QGIS
 	$(RUN_QGIS) python3 /work/qgis/check_template.py
 	$(RUN_QGIS) python3 /work/render/render_atlas.py
 
-assemble: ## 05: cover, index, attribution, merge into output/atlas.pdf (Phase 3)
-	echo "TODO (Phase 3): render/assemble_pdf.py"
+assemble: ## 05: cover, index, legend, sources + map pages -> output/atlas.pdf
+	$(RUN_ETL) python -m render.assemble_pdf
 
-qa: ## 06: output QA -> output/qa_report.json (Phase 4)
-	echo "TODO (Phase 4): tests/test_output.py"
+qa: ## 06: output QA on output/atlas.pdf (full report in Phase 4)
+	$(RUN_ETL) pytest -q -p no:cacheprovider tests/test_output.py
 
 atlas: ## data + render + assemble + qa, each stage timed in output/build_log.txt
 	mkdir -p output

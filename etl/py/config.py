@@ -151,7 +151,7 @@ def parse(raw: Any) -> Config:
 
     filters_raw = _require(p, "filters", root.get("filters", {}), (
         "poi_max_dist_m", "fuel_max_dist_m", "fuel_min_spacing_m",
-        "water_min_area_m2", "overview_simplify_m"))
+        "water_min_area_m2", "overview_simplify_m", "display_simplify_m"))
     filters = {}
     for k, v in filters_raw.items():
         n = _num(p, f"filters.{k}", v, lo=0)

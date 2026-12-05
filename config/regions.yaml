@@ -24,6 +24,7 @@ filters:
   fuel_min_spacing_m: 8000    # thinning: min distance between kept fuel stations
   water_min_area_m2: 250000   # drop water polygons smaller than 0.25 km2
   overview_simplify_m: 250    # simplification tolerance for roads.geom_overview
+  display_simplify_m: 10      # roads/water drawing tolerance (0.02 mm at 1:500k): smaller PDFs
 
 places:
   # Population breaks for rank: >= 100k -> 1, >= 25k -> 2, >= 10k -> 3, else 4.
