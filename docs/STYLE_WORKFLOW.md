@@ -2,7 +2,8 @@
 
 For the template owner. The template `qgis/atlas_template.qgz` was generated once by
 `qgis/bootstrap_template.py`; from now on it is edited in the QGIS GUI and committed.
-The script refuses to overwrite it (only `--force`, and only after asking the owner).
+The script refuses to overwrite it (only `make template FORCE=1`, and only after asking
+the owner: it would discard every GUI edit).
 
 Menu names below are from QGIS 4.4. Where the label in your GUI is slightly different,
 look for the same word in the same menu.
@@ -50,6 +51,11 @@ Do **not** change in the layout:
   map item's data-defined **Scale** (`"scale_denom"`). Page footprints, grid and index
   all come from `carto.atlas_pages`; the layout only displays them.
 - *Layout ▸ Layout Properties ▸ Export settings ▸ Always export as vectors* must stay on.
+- the layer name `places` and its rule filters on `"label_force"` / `"label_positions"`:
+  `make render` reads which `places` labels QGIS printed and builds the city index from
+  them (docs/DECISIONS.md D11). Changing city label sizes or priorities is fine; the
+  index follows automatically, and `output/unprinted_places.tsv` lists towns that found
+  no room.
 
 ## 4. Preview atlas pages in the GUI
 

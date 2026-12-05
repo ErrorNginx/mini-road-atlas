@@ -85,7 +85,13 @@ Only [config/regions.yaml](config/regions.yaml) changes:
 
 Then `make atlas`. Proof run with log and preview: [docs/proof_add_region/](docs/proof_add_region/).
 
-VT_PROOF_RESULT
+Proof run of 2026-12-05: with only that line changed, `make atlas` produced 17 pages
+(Vermont as 3 portrait pages at 1:750,000) and all tests passed. The first run also
+exposed real gaps that were then fixed in code and the proof repeated: Canada was drawn
+as sea (fixed with Natural Earth context land), and Vermont has city/town pairs with the
+same name ("Barre (city)", "Barre (town)" now). Details:
+[docs/proof_add_region/README.md](docs/proof_add_region/README.md). Vermont is disabled
+again in the final atlas (owner decision).
 
 ## Screenshots
 
@@ -99,7 +105,28 @@ Close-ups of the label review rounds: [docs/LABEL_ITERATIONS.md](docs/LABEL_ITER
 
 ## Build time
 
-BUILD_TIME_TABLE
+`make clean && make atlas` on 2026-12-05, Intel Core i3-10100 (4 cores / 8 threads),
+16 GB RAM, Ubuntu 26.04, Docker 29.10.1; RI + CT + MA; raw downloads already present
+(`make clean` keeps `data/raw/`, the download stage re-checks the 80 files). Stage times
+from `output/build_log.txt`:
+
+| Stage | Seconds |
+|---|---|
+| download (0 new, 80 checked) | 30.0 |
+| load (ogr2ogr, osmium) | 26.6 |
+| transform (SQL, pages) | 12.9 |
+| render (6 map pages + legend, headless QGIS) + printed-label index | 26.8 |
+| assemble | 2.9 |
+| qa | 6.8 |
+| **total** | **107 (1 min 47 s)** |
+
+Output: `output/atlas.pdf`, 12 pages (cover, overview, 5 state pages, 3 index pages,
+legend, sources), 11.37 MB, 488 index entries.
+
+A cold start also downloads about 600 MB (OSM extracts RI 52.6 MB, CT 217.8 MB, MA
+312.5 MB, plus Census files). A full cold run was not timed: it depends mostly on the
+download servers (the Vermont extract came at about 40 KB/s from Geofabrik on the same
+evening, docs/proof_add_region/).
 
 ## QA
 
@@ -119,7 +146,8 @@ BUILD_TIME_TABLE
 | Page algorithm | unit tests: orientation, scale choice, recursive split, overrides |
 | File size | reported; warning above 25 MB |
 
-QA_RESULT
+Last result (2026-12-05, final build above): `make qa` 8 passed, `make test` 77 passed;
+fonts in the PDF: Noto Sans Regular, Bold, Italic, Condensed, Condensed Bold, all embedded.
 
 ## Limitations
 
