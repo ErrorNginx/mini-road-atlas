@@ -107,20 +107,20 @@ _none_
 
 | COUSUB towns | with matching OSM node | OSM city/town nodes | OSM nodes without a COUSUB match | median A↔B distance km | max A↔B distance km |
 |---|---|---|---|---|---|
-| 39 | 39 | 39 | 0 | 2.56 | 7.52 |
+| 39 | 39 | 39 | 0 | 2.54 | 7.58 |
 
 Largest A↔B distances (where the Census internal point is far from the town centre people know):
 
 | town | km |
 |---|---|
-| Foster | 7.52 |
-| Exeter | 7.52 |
-| Westerly | 6.40 |
-| South Kingstown | 4.98 |
-| East Greenwich | 4.57 |
-| Narragansett | 4.52 |
-| Lincoln | 4.41 |
-| Cranston | 4.14 |
+| Exeter | 7.58 |
+| Foster | 7.48 |
+| Westerly | 6.37 |
+| South Kingstown | 4.94 |
+| East Greenwich | 4.58 |
+| Narragansett | 4.50 |
+| Lincoln | 4.38 |
+| Cranston | 4.17 |
 
 Must-have places:
 
@@ -147,7 +147,7 @@ Must-have places:
 | source | polygons | total km² | polygons ≥ 0.25 km² |
 |---|---|---|---|
 | OSM natural=water / water=* | 3144 | 149.7 | 97 |
-| TIGER AREAWATER | 4669 | 1324.1 | 118 |
+| TIGER AREAWATER | 4669 | 1324.3 | 118 |
 
 ## 6. Scenic byways (FHWA America's Byways)
 

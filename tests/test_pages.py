@@ -96,6 +96,29 @@ def test_split_recurses_when_halves_still_do_not_fit():
     assert all(p.scale_denom <= CFG.max_scale_denom for p in pages)
 
 
+def test_split_halves_shrink_to_the_land_they_contain():
+    # MA-like: 340 km wide; the west half has land only in a 85 km band, the east
+    # half spans the full 183 km. Without shrink -> 4 pages (one mostly empty).
+    land = [box(160, 85, 0, 90 * KM), box(150, 183, 190 * KM)]  # offsets in metres; gap > overlap
+
+    def shrink(b):
+        parts = [P.BBox(max(l.xmin, b.xmin), max(l.ymin, b.ymin), min(l.xmax, b.xmax),
+                        min(l.ymax, b.ymax)) for l in land]
+        parts = [q for q in parts if q.xmin < q.xmax and q.ymin < q.ymax]
+        if not parts:
+            return None
+        return P.BBox(min(q.xmin for q in parts), min(q.ymin for q in parts),
+                      max(q.xmax for q in parts), max(q.ymax for q in parts))
+
+    assert len(P.plan_state("MA", "Massachusetts", box(340, 183), CFG)) == 4
+    pages = P.plan_state("MA", "Massachusetts", box(340, 183), CFG, shrink=shrink)
+    assert [p.title for p in pages] == ["Massachusetts — West", "Massachusetts — Northeast",
+                                        "Massachusetts — Southeast"]
+    west = pages[0].footprint
+    assert west.ymin < 90 * KM and west.ymax > 175 * KM  # centred on the land band
+    assert all(p.scale_denom <= CFG.max_scale_denom for p in pages)
+
+
 def test_orientation_override_is_respected():
     (p,) = P.plan_state("CT", "Connecticut", box(100, 60), CFG, orientation="portrait")
     assert p.orientation == "portrait"

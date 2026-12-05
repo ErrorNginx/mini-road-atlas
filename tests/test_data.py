@@ -13,12 +13,12 @@ GEOM_TABLES = ["boundaries", "roads", "places", "poi", "water", "byways",
                "atlas_pages", "grid_cells"]
 
 
-def test_all_geometries_are_5070(q):
+def test_all_geometries_use_the_config_crs(q):
     rows = q("""SELECT f_table_name, f_geometry_column, srid FROM geometry_columns
                 WHERE f_table_schema = 'carto'""")
     assert {r[0] for r in rows} >= set(GEOM_TABLES)
-    bad = [r for r in rows if r[2] != 5070]
-    assert not bad, f"not EPSG:5070: {bad}"
+    bad = [r for r in rows if r[2] != CFG.srid]
+    assert not bad, f"not {CFG.crs}: {bad}"
 
 
 @pytest.mark.parametrize("table", GEOM_TABLES)

@@ -11,8 +11,9 @@ BASE = yaml.safe_load(c.DEFAULT_PATH.read_text())
 
 def test_repo_config_is_valid():
     cfg = c.load()
-    assert cfg.crs == "EPSG:5070"
-    assert [r.code for r in cfg.enabled_regions] == ["RI"]
+    assert cfg.crs == "EPSG:26986" and cfg.srid == 26986
+    codes = [r.code for r in cfg.enabled_regions]
+    assert codes and codes == [c for c in ["RI", "CT", "MA", "VT"] if c in codes]  # PRD order
 
 
 @pytest.mark.parametrize("mutate, expected", [
@@ -24,7 +25,8 @@ def test_repo_config_is_valid():
     (lambda d: d["regions"].append(dict(d["regions"][0])), "duplicate"),
     (lambda d: d["pages"].update(nice_scales=[500000, 250000]), "strictly increasing"),
     (lambda d: d["pages"]["frame_in"].update(portrait=[9.25, 7.75]), "width must be smaller"),
-    (lambda d: d["atlas"].update(crs="EPSG:4326"), "EPSG:5070"),
+    (lambda d: d["atlas"].update(crs="EPSG:4326"), "projected CRS in metres"),
+    (lambda d: d["atlas"].update(crs="5070"), "EPSG:<code>"),
     (lambda d: d["filters"].pop("fuel_max_dist_m"), "fuel_max_dist_m: missing"),
     (lambda d: [r.update(enabled=False) for r in d["regions"]], "no region has enabled"),
     (lambda d: d["places"].update(rank_breaks=[10000, 25000]), "strictly decreasing"),

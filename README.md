@@ -6,8 +6,9 @@ An automated pipeline that turns public data (US Census TIGER + OpenStreetMap) i
 Letter-size road atlas PDF: one style template, one command (`make atlas`), and more
 regions added through one line of config.
 
-**Status:** Phase 0 (foundation). The pipeline stages are placeholders; this README is a skeleton
-and will be completed in Phase 4 with real build times, screenshots and QA results.
+**Status:** Phase 3 done (2026-12-05): `make atlas` builds a 13-page PDF for Rhode Island,
+Connecticut and Massachusetts end to end. Styling is a first draft; Phase 4 (style review,
+QA report, Vermont via config) will complete this README.
 
 ## What and why
 
@@ -25,7 +26,7 @@ make build                  # build Docker images
 make up                     # start PostGIS (host port 5433)
 make versions               # print tool versions, check host QGIS == container QGIS (4.4.0)
 make test
-make atlas                  # TODO: not implemented yet
+make atlas                  # download, load, transform, render, assemble, QA -> output/atlas.pdf
 ```
 
 Host setup for native QGIS (template design), fonts and the `atlas` database service:
@@ -45,7 +46,23 @@ Host setup for native QGIS (template design), fonts and the `atlas` database ser
 
 ## Build time
 
-_TODO (Phase 4): table from real runs, with PC specs and date._
+Run of 2026-12-05 on an i3-10100 (4C/8T), 16 GB RAM, Ubuntu 26.04, Docker 29.10.1;
+RI + CT + MA, raw files already downloaded (the download stage only re-checks them).
+From `output/build_log.txt`:
+
+| Stage | Seconds |
+|---|---|
+| download (0 new files, 79 checked) | 36.8 |
+| load | 24.0 |
+| transform | 13.3 |
+| render (6 map pages + legend) | 10.5 |
+| assemble | 3.2 |
+| qa | 6.9 |
+| **total `make atlas`** | **95** |
+
+Output: `output/atlas.pdf`, 13 pages, 12.2 MB. A cold run additionally downloads about
+600 MB (OSM extracts: RI 52.6 MB, CT 217.8 MB, MA 312.5 MB); not yet timed as one run.
+The full table follows in Phase 4.
 
 ## Limitations
 

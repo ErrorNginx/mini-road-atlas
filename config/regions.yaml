@@ -3,7 +3,11 @@
 
 atlas:
   title: "Mini Road Atlas — Southern New England"
-  crs: "EPSG:5070"            # NAD83 / Conus Albers, metres
+  # Working CRS for all data, pages and grid (metres). EPSG:26986 = NAD83 / Massachusetts
+  # Mainland, Lambert conformal conic centred on -71.5 deg: true north deviates <= 1.5 deg
+  # across RI/CT/MA/VT, so pages are north-up. EPSG:5070 (Conus Albers) rotates New England
+  # by 13-16 deg (docs/DECISIONS.md D8).
+  crs: "EPSG:26986"
   tiger_year: 2024            # one Census vintage for TIGER/Line + Cartographic Boundary (docs/VERIFICATION.md §3)
   acs_year: 2024              # ACS 5-year vintage; must match tiger_year geography
 
@@ -14,7 +18,7 @@ pages:
   nice_scales: [250000, 300000, 400000, 500000, 600000, 750000]
   max_scale_denom: 750000     # state pages never smaller than 1:750,000
   landscape_ratio: 1.15       # bbox width/height above this -> landscape
-  bbox_buffer: 0.05           # 5% padding around the state bbox
+  bbox_buffer: 0.025          # padding added on EACH side of the state bbox (5% in total, PRD §8.3)
   split_overlap: 0.05         # 5% overlap when a state is split into parts
   grid_cols: 8                # A..H
 
@@ -39,6 +43,6 @@ places:
 #   pages: N                            # force N parts (1..4) instead of auto split
 regions:
   - {code: RI, fips: "44", name: Rhode Island, geofabrik: rhode-island, enabled: true}
-  - {code: CT, fips: "09", name: Connecticut,  geofabrik: connecticut,  enabled: false}
-  - {code: MA, fips: "25", name: Massachusetts, geofabrik: massachusetts, enabled: false}
+  - {code: CT, fips: "09", name: Connecticut,  geofabrik: connecticut,  enabled: true}
+  - {code: MA, fips: "25", name: Massachusetts, geofabrik: massachusetts, enabled: true}
   # - {code: VT, fips: "50", name: Vermont, geofabrik: vermont, enabled: false}

@@ -4,7 +4,7 @@
 # Layout choice: ONE table per layer with a `state` column (e.g. raw.tiger_roads),
 # not one table per state. Adding a region then needs no new table names, and
 # every SQL in etl/sql/ works for any number of states.
-# All geometries are reprojected to EPSG:5070 and promoted to Multi* on load.
+# All geometries are reprojected to atlas.crs (config) and promoted to Multi* on load.
 set -euo pipefail
 cd /work
 # appending to an existing table ignores -lco; GDAL warns about it every time
@@ -12,10 +12,11 @@ export CPL_LOG=/dev/null
 PG="PG:dbname=${PGDATABASE}"
 Y=$(python -m etl.py.config --get tiger_year)
 ACS=$(python -m etl.py.config --get acs_year)
+CRS=$(python -m etl.py.config --get crs)
 RAW=data/raw
 WORK=data/work
 PSQL=(psql -v ON_ERROR_STOP=1 -q -X)
-OGR=(ogr2ogr -f PostgreSQL "$PG" -update -append -t_srs EPSG:5070 -nlt PROMOTE_TO_MULTI
+OGR=(ogr2ogr -f PostgreSQL "$PG" -update -append -t_srs "$CRS" -nlt PROMOTE_TO_MULTI
      -lco GEOMETRY_NAME=geom -lco FID=gid -lco SPATIAL_INDEX=GIST -lco PRECISION=NO
      --config PG_USE_COPY YES)
 

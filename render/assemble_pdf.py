@@ -237,30 +237,30 @@ def main() -> int:
 
     writer = PdfWriter()
     writer.append(PdfReader(io.BytesIO(cover_pdf(cfg, build_date))))
-    writer.add_outline_item("Cover", 0)
+    writer.add_outline_item(title="Cover", page_number=0)
     state_parent = {}
     for n, f in maps:
         idx = len(writer.pages)
         writer.append(PdfReader(str(f)))
         kind, state, title = meta[n]
         if kind == "overview":
-            writer.add_outline_item("Overview", idx)
+            writer.add_outline_item(title="Overview", page_number=idx)
         else:
             if state not in state_parent:
                 name = next(r.name for r in cfg.regions if r.code == state)
-                state_parent[state] = writer.add_outline_item(name, idx)
+                state_parent[state] = writer.add_outline_item(title=name, page_number=idx)
             if title != next(r.name for r in cfg.regions if r.code == state):
-                writer.add_outline_item(title, idx, parent=state_parent[state])
+                writer.add_outline_item(title=title, page_number=idx, parent=state_parent[state])
 
     first_back = len(writer.pages) + 1
     rows = index_rows()
     idx_bytes, idx_pages = index_pdf(rows, first_back)
-    writer.add_outline_item("City Index", len(writer.pages))
+    writer.add_outline_item(title="City Index", page_number=len(writer.pages))
     writer.append(PdfReader(io.BytesIO(idx_bytes)))
 
-    writer.add_outline_item("Legend", len(writer.pages))
+    writer.add_outline_item(title="Legend", page_number=len(writer.pages))
     writer.append(PdfReader(str(PAGES / "legend.pdf")))
-    writer.add_outline_item("Data Sources and Licenses", len(writer.pages))
+    writer.add_outline_item(title="Data Sources and Licenses", page_number=len(writer.pages))
     writer.append(PdfReader(io.BytesIO(sources_pdf(len(writer.pages) + 1, build_date))))
 
     states = ", ".join(r.name for r in cfg.enabled_regions)

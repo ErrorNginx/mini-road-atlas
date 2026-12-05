@@ -6,7 +6,7 @@ After that the template belongs to the GUI (docs/STYLE_WORKFLOW.md). This script
 to overwrite an existing template unless --force is given, so GUI edits are never lost.
 
 What it builds (PRD §9):
-- project CRS EPSG:5070, all layers from PostgreSQL service "atlas" (no host/password)
+- project CRS = atlas.crs from config, all layers from PostgreSQL service "atlas" (no host/password)
 - layer stack: water background -> land -> water -> boundaries -> byways -> roads by class
   -> POI -> places -> grid lines
 - starter styles and labels following PRD §9.2/§9.3 (Noto Sans only)
@@ -80,12 +80,15 @@ def text_format(size: float, style: str = "Regular", color: str = C["text"],
     return f
 
 
+SRID = "26986"  # replaced by atlas.crs in main()
+
+
 def pg_layer(name: str, table: str, key: str, geom_type: str, geom_col: str = "geom",
              where: str = "") -> QgsVectorLayer:
     uri = QgsDataSourceUri()
     uri.setParam("service", "atlas")  # host/port/db/user come from pg_service.conf
     uri.setDataSource("carto", table, geom_col, where, key)
-    uri.setSrid("5070")
+    uri.setSrid(SRID)
     uri.setWkbType(getattr(Qgis.WkbType, geom_type))
     layer = QgsVectorLayer(uri.uri(False), name, "postgres")
     if not layer.isValid():
@@ -409,7 +412,7 @@ def build_atlas_layout(project, name, orientation, kind, theme, cfg, pages_layer
     m.setId("map")
     m.attemptMove(QgsLayoutPoint(x0, y0, MM))
     m.attemptResize(QgsLayoutSize(fw, fh, MM))
-    m.setCrs(QgsCoordinateReferenceSystem("EPSG:5070"))
+    m.setCrs(QgsCoordinateReferenceSystem(cfg.crs))
     m.setFrameEnabled(True)
     m.setFrameStrokeWidth(QgsLayoutMeasurement(0.3, MM))
     m.setBackgroundColor(QColor(C["sea"]))
@@ -522,7 +525,9 @@ def main() -> int:
     cfg = cfgmod.load()
     project = QgsProject.instance()
     project.clear()
-    project.setCrs(QgsCoordinateReferenceSystem("EPSG:5070"))
+    global SRID
+    SRID = str(cfg.srid)
+    project.setCrs(QgsCoordinateReferenceSystem(cfg.crs))
     project.setTitle(cfg.title)
     project.setFilePathStorage(Qgis.FilePathType.Relative)
     project.setBackgroundColor(QColor(C["sea"]))

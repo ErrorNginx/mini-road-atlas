@@ -16,8 +16,12 @@ below and are open for review; each can be reverted in one SQL file.
 |---|---|---|
 | Towns/cities labelled (RI) | 39 | 39 |
 | Must-have places (Providence, Warwick, Cranston, Pawtucket, Newport) | 5/5 | 5/5 |
-| Label position near the real centre | OSM node placed by mappers at the town centre | Census internal point: median 2.56 km, max 7.52 km (Foster, Exeter) away from the OSM centre |
+| Label position near the real centre | OSM node placed by mappers at the town centre | Census internal point: median 2.54 km, max 7.58 km (Exeter) away from the OSM centre |
 | Duplicate names | 0 (Census county subdivisions are the authority) | 0 |
+
+CT and MA (2026-12-05, docs/DATA_PROFILE_CT.md, _MA.md): 120 of 169 CT towns and 218 of
+351 MA towns have a matching OSM node (the rest use the Census internal point); median
+A↔B distance 1.99 km (CT) and 1.44 km (MA), max 7.55 / 8.53 km.
 
 Implementation (`etl/sql/40_places.sql`): every Census county subdivision (the New England
 town/city) is one place; name, GEOID and ACS population come from Census. Its point is the
@@ -75,6 +79,7 @@ Massachusetts (≈ 330 × 201 km after buffering) because every vertical strip s
 than the portrait frame at 1:750,000 (176 km). Now each half that still does not fit is
 halved again along its own longest axis (titles: West/East, then Northwest, …). A
 `pages: N` override still means exactly N parts along the longest axis.
+(Numbers in this section were measured in EPSG:5070; see D8–D10 for the current result.)
 
 ## D6 — Raw layout: one table per layer with a `state` column — Phase 1 task 2
 
@@ -85,3 +90,36 @@ unchanged for any number of states (needed for the Vermont proof in Phase 4).
 ## D7 — Census vintage 2024, QGIS 4.4.0 — approved by the owner on 2026-12-05
 
 See docs/VERIFICATION.md §1 and §3.
+
+## D8 — Working CRS EPSG:26986 instead of EPSG:5070 — deviation from PRD §7.3 / CLAUDE.md
+
+PRD §9.1 asks for north-up pages; PRD §7.3 names EPSG:5070 (NAD83 / Conus Albers,
+central meridian −96°). New England lies 25° east of that meridian, so true north on a
+5070 page is rotated **+13.5° to +15.6°** (meridian convergence measured with pyproj 3.8.0 /
+PROJ 9.8.1 / EPSG db v12.029, docs/VERIFICATION.md §13). The CT bounding box in 5070 was
+153 × 150 km (rotated) instead of 163 × 118 km, which forced a 2-page split.
+
+EPSG:26986 (NAD83 / Massachusetts Mainland, Lambert conformal conic, central meridian
+−71.5°, metres) deviates **−1.4° to +0.9°** at the same test points, Vermont included.
+It is now `atlas.crs` in `config/regions.yaml`; every SQL file gets it as `:srid`,
+`etl/load.sh` as `-t_srs`, `pages.py` and the QGIS template read it from config.
+Reverting to 5070 = one config line + `make atlas` + re-bootstrap of the template.
+Limitation: a region far from Massachusetts (e.g. Maine) would want its own CRS.
+
+## D9 — `bbox_buffer` = 2.5 % per side (5 % in total) — PRD §8.3 step 1
+
+PRD: "bbox + buffer (e.g. 5 %)". The code added the buffer on each side (10 % total).
+Connecticut (163 × 118 km) then needed 130 km of height; a landscape frame at 1:750,000
+covers 128.6 km, so CT was split in two, while PRD §5 expects 1 landscape page.
+With 2.5 % per side CT fits on one landscape page at 1:750,000 (run 2026-12-05).
+
+## D10 — Each split half is shrunk to the state's land inside it — PRD §8.3 steps 4–5
+
+After D5, Massachusetts (297 × 182 km, the height comes from Nantucket and the Cape)
+split into 4 landscape pages; "Southwest" was only **15.2 %** Massachusetts (the rest
+CT/NY). Now, after each split, the half is replaced by the extent of the state geometry
+inside it (+ buffer) before fitting (`pages.state_shrinkers_from_db`, PostGIS
+`ST_Intersection`). Result (2026-12-05): MA = 3 pages, West / Northeast / Southeast,
+50.9 % / 39.9 % / 28.9 % MA land; 0.000 km² of MA outside all footprints; 130 places in
+overlaps, each with exactly one primary index page. The pure function stays testable:
+`shrink` is injected (tests/test_pages.py uses a synthetic L-shaped state).

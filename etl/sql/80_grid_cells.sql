@@ -10,7 +10,7 @@ SELECT p.page_no,
          ST_YMax(p.footprint) - r       * (ST_YMax(p.footprint) - ST_YMin(p.footprint)) / p.grid_rows,
          ST_XMin(p.footprint) + c       * (ST_XMax(p.footprint) - ST_XMin(p.footprint)) / p.grid_cols,
          ST_YMax(p.footprint) - (r - 1) * (ST_YMax(p.footprint) - ST_YMin(p.footprint)) / p.grid_rows,
-         5070)::geometry(Polygon, 5070) AS geom
+         :srid)::geometry(Polygon, :srid) AS geom
 FROM carto.atlas_pages p
 CROSS JOIN LATERAL generate_series(1, p.grid_cols) c
 CROSS JOIN LATERAL generate_series(1, p.grid_rows) r;

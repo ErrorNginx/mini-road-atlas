@@ -11,6 +11,8 @@ from pathlib import Path
 
 import psycopg
 
+from etl.py import config as cfgmod
+
 ROOT = Path(__file__).resolve().parents[2]
 
 # Same patterns as etl/sql/30_roads.sql (keep in sync; tests check the SQL version).
@@ -33,7 +35,7 @@ def q(cur, sql, params=None):
 def main(st: str) -> int:
     md: list[str] = []
     with psycopg.connect() as con, con.cursor() as cur:
-        p = {"st": st, "ref": REF_REGEX, "alt": ROUTE_ALT_REGEX}
+        p = {"st": st, "ref": REF_REGEX, "alt": ROUTE_ALT_REGEX, "srid": cfgmod.load().srid}
         md += [f"# Data profile — {st}", "",
                f"Generated {date.today().isoformat()} by `python -m etl.py.profile_data {st}` "
                "from schema `raw` (TIGER/Line 2024, ACS 5-year 2024, OSM Geofabrik snapshot in "
@@ -134,7 +136,7 @@ def main(st: str) -> int:
         rows = q(cur, """
             WITH c AS (
               SELECT c.geoid, c.name, a.population, c.geom,
-                     ST_Transform(ST_SetSRID(ST_MakePoint(c.intptlon::float8, c.intptlat::float8), 4269), 5070) ipt
+                     ST_Transform(ST_SetSRID(ST_MakePoint(c.intptlon::float8, c.intptlat::float8), 4269), %(srid)s) ipt
               FROM raw.tiger_cousub c
               LEFT JOIN raw.acs_population a ON a.geo_level='cousub' AND a.geoid=c.geoid
               WHERE c.state=%(st)s AND c.cousubfp <> '00000'),
@@ -155,7 +157,7 @@ def main(st: str) -> int:
         rows = q(cur, """
             WITH c AS (
               SELECT c.name, c.geom,
-                     ST_Transform(ST_SetSRID(ST_MakePoint(c.intptlon::float8, c.intptlat::float8), 4269), 5070) ipt
+                     ST_Transform(ST_SetSRID(ST_MakePoint(c.intptlon::float8, c.intptlat::float8), 4269), %(srid)s) ipt
               FROM raw.tiger_cousub c WHERE c.state=%(st)s AND c.cousubfp <> '00000'),
             o AS (SELECT name, ST_GeometryN(geom,1) g FROM raw.osm_points WHERE state=%(st)s AND place IN ('city','town'))
             SELECT c.name, round(ST_Distance(o.g, c.ipt)::numeric/1000, 2) km

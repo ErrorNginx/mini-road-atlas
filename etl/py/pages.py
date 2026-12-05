@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, replace
+from typing import Callable
 
 from etl.py import config as cfgmod
 
@@ -126,25 +127,40 @@ def _fit(box: BBox, cfg: cfgmod.Config, orientation: str | None,
     return (o, s) if s else None
 
 
+Shrink = Callable[[BBox], "BBox | None"]
+
+
 def _split_recursive(box: BBox, cfg: cfgmod.Config, orientation: str | None, limit: int,
-                     path: list[str], depth: int = 0) -> list[tuple[BBox, str, int, list[str]]]:
+                     path: list[str], depth: int = 0,
+                     shrink: Shrink | None = None) -> list[tuple[BBox, str, int, list[str]]]:
     """PRD §8.3 step 4: if a box does not fit at <= max scale, halve it along its
-    longest axis (with overlap) and repeat for each half."""
+    longest axis (with overlap) and repeat for each half.
+
+    shrink(half) returns the (unbuffered) extent of the state inside that half, so a
+    half is fitted around the land it really contains (e.g. western MA is ~85 km tall,
+    although the whole state, with Nantucket, is 182 km). None = keep the half as is."""
     fit = _fit(box, cfg, orientation, limit)
     if fit:
         return [(box, fit[0], fit[1], path)]
     if depth >= 3:  # 8 parts per state is far beyond this project's scope
         raise ValueError(f"does not fit in 8 parts at 1:{limit:,}")
     horizontal = box.width >= box.height
-    a, b = split_box(box, 2, cfg.split_overlap)
     names = ("West", "East") if horizontal else ("North", "South")
-    return (_split_recursive(a, cfg, orientation, limit, path + [names[0]], depth + 1)
-            + _split_recursive(b, cfg, orientation, limit, path + [names[1]], depth + 1))
+    out = []
+    for half, word in zip(split_box(box, 2, cfg.split_overlap), names):
+        if shrink is not None:
+            inner = shrink(half)
+            if inner is None:  # no land of the state in this half: no page
+                continue
+            half = inner.buffered(cfg.bbox_buffer)
+        out += _split_recursive(half, cfg, orientation, limit, path + [word], depth + 1, shrink)
+    return out
 
 
 def plan_state(code: str, name: str, bbox: BBox, cfg: cfgmod.Config,
-               orientation: str | None = None, pages: int | None = None) -> list[Page]:
-    """Pages for one state. bbox = state extent in EPSG:5070 metres (unbuffered)."""
+               orientation: str | None = None, pages: int | None = None,
+               shrink: Shrink | None = None) -> list[Page]:
+    """Pages for one state. bbox = state extent in atlas.crs metres (unbuffered)."""
     box = bbox.buffered(cfg.bbox_buffer)
     limit = cfg.max_scale_denom
 
@@ -165,7 +181,8 @@ def plan_state(code: str, name: str, bbox: BBox, cfg: cfgmod.Config,
     else:
         try:
             plan = [(p, o, s, _direction_title(name, path))
-                    for p, o, s, path in _split_recursive(box, cfg, orientation, limit, [])]
+                    for p, o, s, path in _split_recursive(box, cfg, orientation, limit, [],
+                                                          shrink=shrink)]
         except ValueError as e:
             raise ValueError(f"{code}: {e}") from None
 
@@ -187,8 +204,10 @@ def plan_overview(bbox: BBox, cfg: cfgmod.Config, title: str) -> Page:
                 grid_cols=cfg.grid_cols, grid_rows=grid_rows_for(cfg.frame_in[o], cfg.grid_cols))
 
 
-def plan_atlas(state_bboxes: dict[str, BBox], cfg: cfgmod.Config) -> list[Page]:
-    """All pages with final page numbers. state_bboxes keyed by region code."""
+def plan_atlas(state_bboxes: dict[str, BBox], cfg: cfgmod.Config,
+               shrinkers: dict[str, Shrink] | None = None) -> list[Page]:
+    """All pages with final page numbers. state_bboxes keyed by region code;
+    shrinkers (optional, per region code) see _split_recursive."""
     enabled = [r for r in cfg.enabled_regions if r.code in state_bboxes]
     missing = [r.code for r in cfg.enabled_regions if r.code not in state_bboxes]
     if missing:
@@ -198,14 +217,15 @@ def plan_atlas(state_bboxes: dict[str, BBox], cfg: cfgmod.Config) -> list[Page]:
     pages = [replace(plan_overview(union, cfg, "Overview"), page_no=OVERVIEW_PAGE)]
     no = FIRST_STATE_PAGE
     for r in enabled:
-        for p in plan_state(r.code, r.name, state_bboxes[r.code], cfg, r.orientation, r.pages):
+        for p in plan_state(r.code, r.name, state_bboxes[r.code], cfg, r.orientation, r.pages,
+                            (shrinkers or {}).get(r.code)):
             pages.append(replace(p, page_no=no))
             no += 1
     return pages
 
 
 # ------------------------------------------------------------------ database
-def write_pages(pages: list[Page]) -> None:
+def write_pages(pages: list[Page], srid: int) -> None:
     import psycopg
 
     with psycopg.connect() as con, con.cursor() as cur:
@@ -224,15 +244,15 @@ def write_pages(pages: list[Page]) -> None:
               grid_rows   smallint NOT NULL,
               width_km    numeric(8,1) NOT NULL,
               height_km   numeric(8,1) NOT NULL,
-              footprint   geometry(Polygon, 5070) NOT NULL)""")
+              footprint   geometry(Polygon, %s) NOT NULL)""" % int(srid))
         for p in pages:
             f = p.footprint
             cur.execute("""
                 INSERT INTO carto.atlas_pages VALUES
-                (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, ST_MakeEnvelope(%s,%s,%s,%s,5070))""",
+                (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, ST_MakeEnvelope(%s,%s,%s,%s,%s))""",
                 (p.page_no, p.kind, p.state, p.part, p.parts, p.title, p.orientation,
                  p.scale_denom, p.grid_cols, p.grid_rows, round(f.width / 1000, 1),
-                 round(f.height / 1000, 1), f.xmin, f.ymin, f.xmax, f.ymax))
+                 round(f.height / 1000, 1), f.xmin, f.ymin, f.xmax, f.ymax, srid))
         cur.execute("CREATE INDEX atlas_pages_footprint_gix ON carto.atlas_pages USING gist (footprint)")
 
 
@@ -246,10 +266,31 @@ def state_bboxes_from_db() -> dict[str, BBox]:
         return {r[0]: BBox(*r[1:]) for r in cur.fetchall()}
 
 
+def state_shrinkers_from_db(con, codes, srid: int) -> dict[str, Shrink]:
+    """Per state: box -> extent of the state's land inside that box (None if empty)."""
+    def make(code: str) -> Shrink:
+        def shrink(b: BBox) -> BBox | None:
+            with con.cursor() as cur:
+                cur.execute("""SELECT ST_XMin(e), ST_YMin(e), ST_XMax(e), ST_YMax(e) FROM (
+                                 SELECT ST_Extent(ST_Intersection(geom,
+                                          ST_MakeEnvelope(%s, %s, %s, %s, %s)))::box2d e
+                                 FROM carto.boundaries
+                                 WHERE kind = 'state' AND is_atlas_state AND state = %s) x""",
+                            (b.xmin, b.ymin, b.xmax, b.ymax, srid, code))
+                row = cur.fetchone()
+            return BBox(*row) if row and row[0] is not None else None
+        return shrink
+    return {c: make(c) for c in codes}
+
+
 def main() -> int:
+    import psycopg
+
     cfg = cfgmod.load()
-    pages = plan_atlas(state_bboxes_from_db(), cfg)
-    write_pages(pages)
+    bboxes = state_bboxes_from_db()
+    with psycopg.connect() as con:
+        pages = plan_atlas(bboxes, cfg, state_shrinkers_from_db(con, bboxes, cfg.srid))
+    write_pages(pages, cfg.srid)
     for p in pages:
         f = p.footprint
         print(f"  p{p.page_no:>3} {p.kind:8} {p.title:32} {p.orientation:9} 1:{p.scale_denom:>9,} "

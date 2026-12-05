@@ -58,6 +58,10 @@ class Config:
     regions: tuple[Region, ...] = field(default_factory=tuple)
 
     @property
+    def srid(self) -> int:
+        return int(self.crs.split(":")[1])
+
+    @property
     def enabled_regions(self) -> tuple[Region, ...]:
         return tuple(r for r in self.regions if r.enabled)
 
@@ -103,8 +107,20 @@ def parse(raw: Any) -> Config:
     if not isinstance(title, str) or not title.strip():
         p.append("atlas.title: must be a non-empty string")
     crs = atlas.get("crs")
-    if crs != "EPSG:5070":
-        p.append(f"atlas.crs: the pipeline is built for EPSG:5070, got {crs!r}")
+    if not (isinstance(crs, str) and re.fullmatch(r"EPSG:\d{4,6}", crs)):
+        p.append(f"atlas.crs: expected 'EPSG:<code>', got {crs!r}")
+    else:
+        try:
+            from pyproj import CRS
+            c = CRS.from_user_input(crs)
+            unit = c.axis_info[0].unit_name if c.axis_info else ""
+            if not c.is_projected or unit not in ("metre", "meter"):
+                p.append(f"atlas.crs: {crs} must be a projected CRS in metres "
+                         f"(got projected={c.is_projected}, unit={unit!r})")
+        except ImportError:  # e.g. inside the qgis container: checked in the etl container
+            pass
+        except Exception as e:  # unknown code
+            p.append(f"atlas.crs: {crs} is not a known CRS ({e})")
     tiger_year = _year(p, "atlas.tiger_year", atlas.get("tiger_year"))
     acs_year = _year(p, "atlas.acs_year", atlas.get("acs_year"))
 

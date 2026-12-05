@@ -12,7 +12,7 @@ CREATE TABLE carto.places AS
 WITH c AS (
   SELECT c.geoid, c.state, c.name, c.namelsad, c.geom AS area,
          lower(regexp_replace(c.name, '[^A-Za-z0-9]', '', 'g')) AS key,
-         ST_Transform(ST_SetSRID(ST_MakePoint(c.intptlon::float8, c.intptlat::float8), 4269), 5070) AS ipt
+         ST_Transform(ST_SetSRID(ST_MakePoint(c.intptlon::float8, c.intptlat::float8), 4269), :srid) AS ipt
   FROM raw.tiger_cousub c
   WHERE c.cousubfp <> '00000'            -- "County subdivisions not defined" (water)
 ), m AS (
@@ -29,7 +29,7 @@ SELECT row_number() OVER (ORDER BY m.state, m.geoid)::bigint AS place_id,
        (1 + (SELECT count(*) FROM unnest(string_to_array(:'rank_breaks', ',')::int[]) b
              WHERE coalesce(a.population, 0) < b))::smallint AS rank,
        CASE WHEN m.osm_geom IS NOT NULL THEN 'osm' ELSE 'census_intpt' END AS pos_source,
-       coalesce(m.osm_geom, m.ipt)::geometry(Point, 5070) AS geom
+       coalesce(m.osm_geom, m.ipt)::geometry(Point, :srid) AS geom
 FROM m
 LEFT JOIN raw.acs_population a ON a.geo_level = 'cousub' AND a.geoid = m.geoid;
 ALTER TABLE carto.places ADD PRIMARY KEY (place_id);

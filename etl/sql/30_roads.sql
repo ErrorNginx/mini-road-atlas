@@ -38,9 +38,9 @@ SELECT r.gid::bigint AS road_id,
        coalesce(rr.ref_ambiguous, false) AS ref_ambiguous,
        r.fullname AS name,
        r.mtfcc, r.rttyp, r.linearid,
-       ST_Multi(ST_SimplifyPreserveTopology(r.geom, :display_m))::geometry(MultiLineString, 5070)
+       ST_Multi(ST_SimplifyPreserveTopology(r.geom, :display_m))::geometry(MultiLineString, :srid)
          AS geom,
-       ST_Multi(ST_SimplifyPreserveTopology(r.geom, :simplify_m))::geometry(MultiLineString, 5070)
+       ST_Multi(ST_SimplifyPreserveTopology(r.geom, :simplify_m))::geometry(MultiLineString, :srid)
          AS geom_overview
 FROM raw.tiger_roads r
 LEFT JOIN road_route rr ON rr.gid = r.gid

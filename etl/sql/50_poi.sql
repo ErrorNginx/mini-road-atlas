@@ -21,7 +21,7 @@ SELECT row_number() OVER (ORDER BY state, osm_ref)::bigint AS poi_id,
          AS dist_major_road_m,
        true AS keep,
        NULL::text AS drop_reason,
-       s.geom::geometry(Point, 5070) AS geom
+       s.geom::geometry(Point, :srid) AS geom
 FROM src s;
 ALTER TABLE carto.poi ADD PRIMARY KEY (poi_id);
 

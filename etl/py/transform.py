@@ -15,7 +15,11 @@ from etl.py import pages
 SQL = Path(__file__).resolve().parents[1] / "sql"
 
 
+SRID = None  # EPSG code of atlas.crs, passed to every SQL file as :srid
+
+
 def psql(file: str, **vars) -> None:
+    vars.setdefault("srid", SRID)
     cmd = ["psql", "-v", "ON_ERROR_STOP=1", "-q", "-X", "-f", str(SQL / file)]
     for k, v in vars.items():
         cmd[1:1] = ["-v", f"{k}={v}"]
@@ -25,10 +29,12 @@ def psql(file: str, **vars) -> None:
 
 
 def main() -> int:
+    global SRID
     cfg = cfgmod.load()
+    SRID = cfg.srid
     f = cfg.filters
     states = ",".join(r.code for r in cfg.enabled_regions)
-    print(f"transform for: {states}")
+    print(f"transform for: {states} in {cfg.crs}")
     psql("10_carto_init.sql")
     psql("20_boundaries.sql", states=states)
     psql("30_roads.sql", simplify_m=f["overview_simplify_m"], display_m=f["display_simplify_m"])

@@ -6,7 +6,7 @@ SELECT row_number() OVER (ORDER BY state, hydroid)::bigint AS water_id,
        state, hydroid, fullname AS name, mtfcc,
        ST_Area(geom) AS area_m2,
        ST_Multi(ST_CollectionExtract(ST_MakeValid(
-         ST_SimplifyPreserveTopology(geom, :display_m)), 3))::geometry(MultiPolygon, 5070) AS geom
+         ST_SimplifyPreserveTopology(geom, :display_m)), 3))::geometry(MultiPolygon, :srid) AS geom
 FROM raw.tiger_areawater
 WHERE ST_Area(geom) >= :water_min_area_m2;
 ALTER TABLE carto.water ADD PRIMARY KEY (water_id);

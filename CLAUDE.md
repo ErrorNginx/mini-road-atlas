@@ -12,7 +12,8 @@ Phase prompts: `docs/PROMPTS.md`. One phase per session; stop after each phase.
   Exception: native **QGIS desktop** for designing the template (GUI).
 - Regions in order RI → CT → MA. Vermont only to prove "add a region via config" (Phase 4).
 - Containers: `postgis`, `etl` (Python + GDAL + osmium), `qgis` (`qgis/qgis`, headless).
-- Working CRS: EPSG:5070. Single source of truth for pages: `carto.atlas_pages` (PRD §8).
+- Working CRS: `atlas.crs` in config, EPSG:26986 (PRD said 5070; changed for north-up pages,
+  docs/DECISIONS.md D8). Single source of truth for pages: `carto.atlas_pages` (PRD §8).
 
 ## Working rules
 1. **Check official docs before writing config** or using a URL/data column. In reports,

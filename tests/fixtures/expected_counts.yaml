@@ -1,9 +1,21 @@
 # Plausible feature-count ranges per state, locked from the first real run
-# (RI: 2026-12-05, TIGER 2024 / OSM 2026-12-04). A count outside its range means the
+# (RI, CT, MA: 2026-12-05, TIGER 2024 / OSM 2026-12-04, CRS EPSG:26986). A count outside its range means the
 # source or a transform changed: investigate, then update the range deliberately.
 RI:
   roads: [1100, 1450]        # first run 1266
   places: [39, 39]           # 39 towns/cities in RI
-  poi_keep: [8, 40]          # first run 19
+  poi_keep: [8, 40]          # 19 in EPSG:5070, 21 in EPSG:26986 (distances change with the CRS)
   water: [90, 150]           # first run 118
   byways: [1, 3]             # first run 1
+CT:
+  roads: [2800, 3700]        # first run 3262
+  places: [169, 169]         # 169 towns in CT
+  poi_keep: [70, 160]        # first run 110
+  water: [230, 330]          # first run 279
+  byways: [1, 4]             # first run 2
+MA:
+  roads: [5100, 6900]        # first run 5982
+  places: [351, 351]         # 351 cities and towns in MA
+  poi_keep: [40, 100]        # first run 66
+  water: [580, 790]          # first run 682
+  byways: [2, 7]             # first run 4

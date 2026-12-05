@@ -158,3 +158,11 @@ three states). Final decision with feature counts after clipping goes to `docs/D
 ## 12. Secret scanning
 
 gitleaks **v8.30.1** via Docker (`zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0…abbb7f`), so the host needs no Python. Hook: `.githooks/pre-commit` → `scripts/secret-scan.sh staged`, enabled with `make hooks` (`core.hooksPath`).
+
+## 13. Working CRS (PRD §7.3, §9.1)
+
+| Item | Finding | Status |
+|---|---|---|
+| EPSG:5070 | NAD83 / Conus Albers: `+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5`. Meridian convergence: Pittsfield +13.7°, Boston +15.0°, Provincetown +15.6°, Greenwich +13.5°, Providence +14.8°, Burlington VT +13.7° → pages not north-up. | [checked: pyproj 3.8.0, PROJ 9.8.1, EPSG db v12.029, 2026-12-05] |
+| EPSG:26986 | NAD83 / Massachusetts Mainland: `+proj=lcc +lat_0=41 +lon_0=-71.5 +lat_1=42.6833 +lat_2=41.7167 +x_0=200000 +y_0=750000`, metres. Convergence at the same points: −1.2°, +0.3°, +0.9°, −1.4°, +0.1°, −1.1°. | [checked: same] |
+| Decision | `atlas.crs: "EPSG:26986"` (docs/DECISIONS.md D8). Config validator accepts any projected metre CRS (checked with pyproj). | — |
