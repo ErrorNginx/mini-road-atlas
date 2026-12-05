@@ -4,9 +4,11 @@ Each decision lists the evidence it rests on. Numbers come from
 `docs/DATA_PROFILE_RI.md` (generated 2026-12-05 from TIGER/Line 2024, ACS 2024 5-year,
 OSM Geofabrik snapshot 2026-12-04) unless stated otherwise.
 
-The project owner asked on 2026-12-05 to run Phases 1–3 in one go. Decisions that the
-phase prompts reserve for the owner (D1, D2, D3) were therefore taken on the evidence
-below and are open for review; each can be reverted in one SQL file.
+The project owner asked on 2026-12-05 to run Phases 1–3 in one go, so decisions that the
+phase prompts reserve for the owner were first taken on the evidence below.
+
+**Status: D1–D11 approved by the project owner on 2026-12-05.** The deviations from the
+PRD are listed in docs/PRD.md, "Appendix A".
 
 ---
 
@@ -87,7 +89,7 @@ halved again along its own longest axis (titles: West/East, then Northwest, …)
 `state`. Adding a region adds rows, never new table names, so every SQL file works
 unchanged for any number of states (needed for the Vermont proof in Phase 4).
 
-## D7 — Census vintage 2024, QGIS 4.4.0 — approved by the owner on 2026-12-05
+## D7 — Census vintage 2024, QGIS 4.4.0
 
 See docs/VERIFICATION.md §1 and §3.
 

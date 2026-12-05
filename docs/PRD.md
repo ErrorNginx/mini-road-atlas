@@ -341,3 +341,21 @@ Catatan istilah: **"300 dpi" hanya berlaku untuk elemen raster**. Peta vector ti
 - [ ] Status CT planning regions di vintage yang dipakai.
 - [ ] Layer National Scenic Byways: umur data, lisensi, ada fitur di CT/RI/MA atau tidak.
 - [ ] Teks atribusi OSM yang direkomendasikan OSMF.
+
+## Appendix A — Corrections after the build (approved 2026-12-05)
+
+The text above is the original plan. These decisions, approved by the owner on
+2026-12-05, take precedence where they differ (details and evidence: docs/DECISIONS.md).
+
+| Section | Correction | Decision |
+|---|---|---|
+| §7.3, §8.3, §10.2 | Working CRS is `atlas.crs` in config, EPSG:26986 (north-up in New England; EPSG:5070 rotates pages 13–16°) | D8 |
+| §8.1 | Road class and route number come from TIGER FEATNAMES (via TLID), not only RTTYP | D3 |
+| §8.2 | City points: Option A (Census county subdivisions, OSM position) | D1 |
+| §8.3 step 1 | Buffer = 2.5 % per side (5 % in total) | D9 |
+| §8.3 steps 4–5 | Recursive split; each half is shrunk to the state's land inside it | D5, D10 |
+| §5 | Pages: RI 1 portrait, CT 1 landscape, MA 3 landscape (West, Northeast, Southeast) | D9, D10 |
+| §8.5 | City index lists only labels QGIS really printed; only 100k+ cities are forced | D11 |
+| §6 | Water from TIGER AREAWATER ≥ 0.25 km²; scenic byways included; land outside the US from Natural Earth (public domain) | D4, D2, docs/VERIFICATION.md §14 |
+| K3/K4, §6 | QGIS 4.4.0, Census vintage 2024 | D7 |
+| §14 | Also: unprinted small towns in dense areas; same-name city/town pairs (Vermont) shown as "Name (city)" / "Name (town)" | D11 |
