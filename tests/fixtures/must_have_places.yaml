@@ -1,0 +1,5 @@
+# Places that must exist in carto.places (and in the index). Names are the Census
+# county-subdivision NAME, checked against TIGER 2024 COUSUB (docs/DATA_PROFILE_*.md).
+RI: [Providence, Warwick, Cranston, Pawtucket, Newport]
+CT: [Hartford, New Haven, Bridgeport, Stamford, Waterbury]
+MA: [Boston, Worcester, Springfield, Cambridge, Lowell]

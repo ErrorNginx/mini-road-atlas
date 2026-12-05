@@ -9,6 +9,7 @@ x-workdirs: &workdirs
   - ./tests:/work/tests
   - ./data:/work/data
   - ./output:/work/output
+  - ./docs:/work/docs
 
 services:
   postgis:

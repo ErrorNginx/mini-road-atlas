@@ -27,6 +27,8 @@ def test_repo_config_is_valid():
     (lambda d: d["atlas"].update(crs="EPSG:4326"), "EPSG:5070"),
     (lambda d: d["filters"].pop("fuel_max_dist_m"), "fuel_max_dist_m: missing"),
     (lambda d: [r.update(enabled=False) for r in d["regions"]], "no region has enabled"),
+    (lambda d: d["places"].update(rank_breaks=[10000, 25000]), "strictly decreasing"),
+    (lambda d: d["places"].update(max_rank_shown=9), "max_rank_shown"),
 ])
 def test_invalid_configs_fail_with_clear_message(mutate, expected):
     d = copy.deepcopy(BASE)

@@ -53,6 +53,8 @@ class Config:
     split_overlap: float
     grid_cols: int
     filters: dict[str, float]
+    rank_breaks: tuple[int, ...]
+    max_rank_shown: int
     regions: tuple[Region, ...] = field(default_factory=tuple)
 
     @property
@@ -94,7 +96,7 @@ def _require(problems: list[str], where: str, mapping: Any, keys: tuple[str, ...
 
 def parse(raw: Any) -> Config:
     p: list[str] = []
-    root = _require(p, "<root>", raw, ("atlas", "pages", "filters", "regions"))
+    root = _require(p, "<root>", raw, ("atlas", "pages", "filters", "places", "regions"))
 
     atlas = _require(p, "atlas", root.get("atlas", {}), ("title", "crs", "tiger_year", "acs_year"))
     title = atlas.get("title")
@@ -148,12 +150,28 @@ def parse(raw: Any) -> Config:
     grid_cols = _num(p, "pages.grid_cols", pages.get("grid_cols"), kind=int, lo=1, hi=26)
 
     filters_raw = _require(p, "filters", root.get("filters", {}), (
-        "poi_max_dist_m", "fuel_max_dist_m", "fuel_min_spacing_m"))
+        "poi_max_dist_m", "fuel_max_dist_m", "fuel_min_spacing_m",
+        "water_min_area_m2", "overview_simplify_m"))
     filters = {}
     for k, v in filters_raw.items():
         n = _num(p, f"filters.{k}", v, lo=0)
         if n is not None:
             filters[k] = n
+
+    places = _require(p, "places", root.get("places", {}), ("rank_breaks", "max_rank_shown"))
+    breaks_raw = places.get("rank_breaks", [])
+    breaks: list[int] = []
+    if not isinstance(breaks_raw, list) or not breaks_raw:
+        p.append("places.rank_breaks: expected a non-empty list of populations")
+    else:
+        for i, b in enumerate(breaks_raw):
+            v = _num(p, f"places.rank_breaks[{i}]", b, kind=int, lo=1)
+            if v is not None:
+                breaks.append(v)
+        if breaks != sorted(set(breaks), reverse=True):
+            p.append("places.rank_breaks: must be strictly decreasing")
+    max_rank = _num(p, "places.max_rank_shown", places.get("max_rank_shown"), kind=int,
+                    lo=1, hi=len(breaks) + 1 if breaks else 1)
 
     regions: list[Region] = []
     regs = root.get("regions", [])
@@ -209,7 +227,8 @@ def parse(raw: Any) -> Config:
         title=title, crs=crs, tiger_year=tiger_year, acs_year=acs_year,
         frame_in=frame_in, nice_scales=tuple(scales), max_scale_denom=max_scale,
         landscape_ratio=ratio, bbox_buffer=buffer, split_overlap=overlap,
-        grid_cols=grid_cols, filters=filters, regions=tuple(regions))
+        grid_cols=grid_cols, filters=filters, rank_breaks=tuple(breaks),
+        max_rank_shown=max_rank, regions=tuple(regions))
 
 
 def load(path: str | Path = DEFAULT_PATH) -> Config:
@@ -224,6 +243,16 @@ def load(path: str | Path = DEFAULT_PATH) -> Config:
 
 
 def main(argv: list[str]) -> int:
+    # Shell helpers for etl/load.sh:
+    #   --regions  -> "CODE FIPS GEOFABRIK" per enabled region
+    #   --get KEY  -> one scalar (tiger_year, acs_year)
+    if len(argv) > 1 and argv[1] == "--regions":
+        for r in load().enabled_regions:
+            print(r.code, r.fips, r.geofabrik)
+        return 0
+    if len(argv) > 2 and argv[1] == "--get":
+        print(getattr(load(), argv[2]))
+        return 0
     path = Path(argv[1]) if len(argv) > 1 else DEFAULT_PATH
     try:
         cfg = load(path)

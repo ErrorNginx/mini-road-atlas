@@ -1,0 +1,9 @@
+# Plausible feature-count ranges per state, locked from the first real run
+# (RI: 2026-12-05, TIGER 2024 / OSM 2026-12-04). A count outside its range means the
+# source or a transform changed: investigate, then update the range deliberately.
+RI:
+  roads: [1100, 1450]        # first run 1266
+  places: [39, 39]           # 39 towns/cities in RI
+  poi_keep: [8, 40]          # first run 19
+  water: [90, 150]           # first run 118
+  byways: [1, 3]             # first run 1

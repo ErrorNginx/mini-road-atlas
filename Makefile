@@ -49,14 +49,14 @@ config-check: ## Validate config/regions.yaml
 	$(RUN_ETL) python -m etl.py.config
 
 # ---------------------------------------------------------------- pipeline
-download: config-check ## 01: download raw data (Phase 1)
-	echo "TODO (Phase 1): etl/py/download.py"
+download: ## 01: download raw data for enabled regions (idempotent)
+	$(RUN_ETL) python -m etl.py.download
 
-load: ## 02: load raw data into PostGIS schema raw (Phase 1)
-	echo "TODO (Phase 1): etl/load.sh"
+load: ## 02: load raw data into PostGIS schema raw (ogr2ogr, osmium)
+	$(RUN_ETL) etl/load.sh
 
-transform: ## 03: build schema carto (Phase 1)
-	echo "TODO (Phase 1): etl/sql + etl/py/pages.py"
+transform: ## 03: build schema carto (SQL in etl/sql + etl/py/pages.py)
+	$(RUN_ETL) python -m etl.py.transform
 
 data: ## download + load + transform, timed
 	mkdir -p output

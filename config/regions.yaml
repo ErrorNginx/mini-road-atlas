@@ -22,6 +22,14 @@ filters:
   poi_max_dist_m: 1500        # rest areas/services within this of interstate/US routes
   fuel_max_dist_m: 800        # fuel stations within this of interstate/US routes
   fuel_min_spacing_m: 8000    # thinning: min distance between kept fuel stations
+  water_min_area_m2: 250000   # drop water polygons smaller than 0.25 km2
+  overview_simplify_m: 250    # simplification tolerance for roads.geom_overview
+
+places:
+  # Population breaks for rank: >= 100k -> 1, >= 25k -> 2, >= 10k -> 3, else 4.
+  rank_breaks: [100000, 25000, 10000]
+  # Places with rank <= this are labelled on the map AND listed in the index (PRD §8.5).
+  max_rank_shown: 4
 
 # Regions are processed in this order; page numbers follow it.
 # Required keys: code (USPS), fips (2-digit string), name, geofabrik (extract slug), enabled.
