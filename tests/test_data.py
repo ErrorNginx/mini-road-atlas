@@ -98,13 +98,23 @@ def test_index_cell_contains_the_place_point(q):
     assert missing == 0
 
 
-def test_each_shown_place_has_exactly_one_primary_entry(q):
-    rows = q("""SELECT pl.name, count(i.place_id) FILTER (WHERE i.is_primary)
+def test_each_shown_place_has_at_most_one_primary_entry(q):
+    # before the render every shown place has one (provisional) primary page; after it,
+    # a place whose label QGIS could not print has none (95_index_printed.sql)
+    rows = q("""SELECT pl.name, count(i.place_id) FILTER (WHERE i.is_primary),
+                       bool_or(i.printed IS NULL)
                 FROM carto.places pl LEFT JOIN carto.place_index i USING (place_id)
                 WHERE pl.rank <= %s GROUP BY pl.place_id, pl.name
-                HAVING count(i.place_id) FILTER (WHERE i.is_primary) <> 1""",
+                HAVING count(i.place_id) FILTER (WHERE i.is_primary) > 1
+                    OR (count(i.place_id) FILTER (WHERE i.is_primary) = 0
+                        AND bool_or(i.printed IS NULL))""",
              (CFG.max_rank_shown,))
     assert not rows, rows[:5]
+
+
+def test_primary_entries_are_printed(q):
+    (n,) = q("SELECT count(*) FROM carto.place_index WHERE is_primary AND printed IS FALSE")[0]
+    assert n == 0
 
 
 def test_hidden_places_are_not_indexed(q):

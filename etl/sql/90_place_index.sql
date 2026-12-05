@@ -2,6 +2,8 @@
 -- Only places that are labelled on the map (rank <= max_rank_shown) are indexed.
 -- Every state page of the place's own state that contains it gets a row; the primary
 -- page is the one where the point lies farthest from the frame edge.
+-- This is the PROVISIONAL index: after rendering, 95_index_printed.sql keeps only the
+-- pages where QGIS really printed the label (column printed) and re-picks the primary.
 -- psql vars: max_rank_shown.
 CREATE TABLE carto.place_index AS
 WITH cand AS (
@@ -14,7 +16,7 @@ WITH cand AS (
   WHERE pl.rank <= :max_rank_shown
 )
 SELECT c.place_id, c.name, c.state, c.page_no,
-       g.cell_label,
+       g.cell_label, c.edge_dist, NULL::boolean AS printed,
        row_number() OVER (PARTITION BY c.place_id ORDER BY c.edge_dist DESC, c.page_no) = 1
          AS is_primary
 FROM cand c

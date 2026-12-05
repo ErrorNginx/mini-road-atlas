@@ -134,8 +134,14 @@ def svg_marker(name: str, size: float, fill_color: str) -> QgsMarkerSymbol:
 
 
 def shield_labels(svg: str, fill_c: str, stroke_c: str, text_color: str, priority: int,
-                  repeat_mm: float, size_pt: float, obstacle: bool = False) -> QgsPalLayerSettings:
-    """Route number in a generic SVG shield, horizontal, repeated along the line."""
+                  repeat_mm: float, size_pt: float, obstacle: bool = False,
+                  dup_mm: float = 0.0, min_len_mm: float = 0.0) -> QgsPalLayerSettings:
+    """Route number in a generic SVG shield, horizontal, repeated along the line.
+
+    dup_mm: drop a shield when the same number is already printed within this distance
+    (Labels > Rendering > "Avoid duplicate labels"); min_len_mm: do not label segments
+    shorter than this on paper (Labels > Rendering > "Suppress labeling of features
+    smaller than"). Label review round 1, docs/LABEL_ITERATIONS.md."""
     s = QgsPalLayerSettings()
     s.fieldName = "ref"
     s.placement = Qgis.LabelPlacement.Horizontal
@@ -143,6 +149,14 @@ def shield_labels(svg: str, fill_c: str, stroke_c: str, text_color: str, priorit
     s.repeatDistanceUnit = Qgis.RenderUnit.Millimeters
     s.priority = priority
     s.lineSettings().setMergeLines(True)
+    thin = s.thinningSettings()
+    if dup_mm:
+        thin.setAllowDuplicateRemoval(True)
+        thin.setMinimumDistanceToDuplicate(dup_mm)
+        thin.setMinimumDistanceToDuplicateUnit(Qgis.RenderUnit.Millimeters)
+    if min_len_mm:
+        thin.setMinimumFeatureSize(min_len_mm)
+    s.setThinningSettings(thin)
     fmt = text_format(size_pt, "Condensed Bold", text_color)
     bg = QgsTextBackgroundSettings()
     bg.setEnabled(True)
@@ -176,7 +190,7 @@ def rule_labeling(rules: list[tuple[QgsPalLayerSettings, str, str]]) -> QgsRuleB
 
 
 def place_settings(size: float, style: str, priority: int,
-                   force: bool = False) -> QgsPalLayerSettings:
+                   force: bool = False, positions_field: str = "") -> QgsPalLayerSettings:
     s = QgsPalLayerSettings()
     s.fieldName = "name"
     s.placement = Qgis.LabelPlacement.OrderedPositionsAroundPoint
@@ -186,6 +200,11 @@ def place_settings(size: float, style: str, priority: int,
     s.setFormat(text_format(size, style, C["text"], buffer_mm=0.7))
     if force:  # largest cities: placed even when every candidate position overlaps
         s.placementSettings().setOverlapHandling(Qgis.LabelOverlapHandling.AllowOverlapIfRequired)
+    if positions_field:  # data-defined candidate order, e.g. 'TL,L,T' (away from a neighbour)
+        props = s.dataDefinedProperties()
+        props.setProperty(QgsPalLayerSettings.Property.PredefinedPositionOrder,
+                          QgsProperty.fromField(positions_field))
+        s.setDataDefinedProperties(props)
     return s
 
 
@@ -211,11 +230,24 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
     lyr = pg_layer("water", "water", "water_id", "MultiPolygon")
     lyr.setRenderer(QgsSingleSymbolRenderer(fill(C["water"])))
     ws = QgsPalLayerSettings()
-    ws.fieldName = "name"
+    # TIGER abbreviates ("Housatonic Riv", "Salem Hbr"): spell them out on the map
+    ws.fieldName = ("regexp_replace(regexp_replace(regexp_replace(\"name\", ' Riv$', ' River'), "
+                    "' Hbr$', ' Harbor'), ' Cv$', ' Cove')")
+    ws.isExpression = True
     ws.placement = Qgis.LabelPlacement.Horizontal
     ws.priority = 2
     ws.setFormat(text_format(6.5, "Italic", C["water_text"]))
-    lyr.setLabeling(rule_labeling([(ws, "\"area_m2\" >= 20000000 AND \"name\" IS NOT NULL AND \"name\" NOT LIKE '%Ocean'",
+    thin = ws.thinningSettings()
+    thin.setAllowDuplicateRemoval(True)  # one "Buzzards Bay" per area, not one per polygon
+    thin.setMinimumDistanceToDuplicate(60)
+    thin.setMinimumDistanceToDuplicateUnit(Qgis.RenderUnit.Millimeters)
+    ws.setThinningSettings(thin)
+    # Marine polygons (MTFCC H2051) only when named "... Bay" or "... Sound": TIGER gives
+    # some huge sea polygons the name of a small inlet ("Holly Pond", 234 km2, is part of
+    # Long Island Sound), label review round 3.
+    lyr.setLabeling(rule_labeling([(ws, "\"area_m2\" >= 20000000 AND \"name\" IS NOT NULL "
+                                     "AND \"name\" NOT LIKE '%Ocean' AND (\"mtfcc\" <> 'H2051' "
+                                     "OR regexp_match(\"name\", '(Bay|Sound)$'))",
                                      "Large water bodies")]))
     lyr.setLabelsEnabled(True)
     L["water"] = lyr
@@ -244,12 +276,13 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
     road_specs = [
         # name, filter, color, width, casing extra, labels
         ("roads_secondary", "secondary", C["secondary"], 0.25, 0.0, None),
+        # svg, fill, stroke, text, priority, repeat mm, size pt, obstacle, dup mm, min len mm
         ("roads_state", "state", C["state"], 0.45, 0.25,
-         ("shield_state.svg", "#ffffff", "#2b3440", "#222222", 6, 45, 6.0)),
+         ("shield_state.svg", "#ffffff", "#2b3440", "#222222", 6, 110, 6.0, False, 70, 6)),
         ("roads_us", "us", C["us"], 0.7, 0.3,
-         ("shield_us.svg", "#ffffff", "#2b3440", "#222222", 9, 55, 6.5)),
+         ("shield_us.svg", "#ffffff", "#2b3440", "#222222", 9, 90, 6.5, False, 55, 4)),
         ("roads_interstate", "interstate", C["interstate"], 1.05, 0.35,
-         ("shield_interstate.svg", "#2b3440", "#ffffff", "#ffffff", 10, 65, 6.5, True)),
+         ("shield_interstate.svg", "#2b3440", "#ffffff", "#ffffff", 10, 80, 6.5, True, 45, 3)),
     ]
     for name, cls, color, width, extra, lab in road_specs:
         lyr = pg_layer(name, "roads", "road_id", "MultiLineString", where=f"\"road_class\" = '{cls}'")
@@ -273,7 +306,8 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
             QgsRendererCategory("interstate", line(C["interstate"], 0.8), "Interstate")]
     r = QgsCategorizedSymbolRenderer("road_class", cats)
     lyr.setRenderer(r)
-    s = shield_labels("shield_interstate.svg", "#2b3440", "#ffffff", "#ffffff", 10, 60, 6.0)
+    s = shield_labels("shield_interstate.svg", "#2b3440", "#ffffff", "#ffffff", 10, 70, 6.0,
+                      dup_mm=45, min_len_mm=3)
     lyr.setLabeling(rule_labeling([(s, "\"road_class\" = 'interstate'", "Interstate shields")]))
     lyr.setLabelsEnabled(True)
     L["overview_roads"] = lyr
@@ -288,11 +322,12 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
     # places: dot size and label size by rank (PRD §9.2 item 5); labels only for rank <= max_rank_shown
     lyr = pg_layer("places", "places", "place_id", "Point", where=f"\"rank\" <= {cfg.max_rank_shown}")
     dot = {1: 2.6, 2: 2.0, 3: 1.5, 4: 1.1}
-    # force=True for every shown rank: a place in the index MUST be labelled on its page
-    # (PRD §8.5; tests/test_output.py checks it). Without it QGIS silently dropped
-    # Newport, Barrington, Richmond and Smithfield behind state-route shields.
-    label = {1: (11, "Bold", 9, True), 2: (8.5, "Bold", 8, True), 3: (7.5, "Regular", 5, True),
-             4: (6.5, "Regular", 4, True)}
+    # Only rank 1 is forced (always printed, overlapping if it must). Smaller places are
+    # labelled where there is room; the city index lists only labels QGIS really printed
+    # (render/render_atlas.py -> etl/sql/95_index_printed.sql, PRD §8.5). Forcing every
+    # rank made labels pile up around Boston (label review round 2).
+    label = {1: (9.5, "Bold", 9, True), 2: (7.5, "Condensed Bold", 8, False), 3: (7, "Regular", 5, False),
+             4: (6.5, "Condensed", 4, False)}
     breaks = cfg.rank_breaks
     desc = {1: f"{breaks[0]:,}+", 2: f"{breaks[1]:,}–{breaks[0] - 1:,}",
             3: f"{breaks[2]:,}–{breaks[1] - 1:,}", 4: f"under {breaks[2]:,}"}
@@ -306,15 +341,28 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
         root.appendChild(QgsRuleBasedRenderer.Rule(sym, 0, 0, f"\"rank\" = {rank}",
                                                    f"Population {desc[rank]}"))
     lyr.setRenderer(QgsRuleBasedRenderer(root))
-    lyr.setLabeling(rule_labeling([(place_settings(*label[r]), f"\"rank\" = {r}", f"rank {r}")
-                                   for r in sorted(label) if r <= cfg.max_rank_shown]))
+    rules = [(place_settings(*label[1]), "\"rank\" = 1 AND \"label_force\"", "rank 1, always"),
+             # forced too, but only on the side away from the larger city (label_positions)
+             (place_settings(*label[1][:3], True, "label_positions"),
+              "\"rank\" = 1 AND NOT \"label_force\"", "rank 1 near a larger city")]
+    rules += [(place_settings(*label[r]), f"\"rank\" = {r}", f"rank {r}")
+              for r in sorted(label) if 1 < r <= cfg.max_rank_shown]
+    lyr.setLabeling(rule_labeling(rules))
     lyr.setLabelsEnabled(True)
     L["places"] = lyr
 
     lyr = pg_layer("overview_places", "places", "place_id", "Point", where="\"rank\" <= 2")
     lyr.setRenderer(QgsSingleSymbolRenderer(QgsMarkerSymbol.createSimple(
         {"name": "circle", "color": "#222222", "outline_color": "#ffffff", "size": "1.6"})))
-    lyr.setLabeling(QgsVectorLayerSimpleLabeling(place_settings(8, "Bold", 8)))
+    # overview: the 100k+ cities are always printed (Boston, Providence and Hartford were
+    # missing behind interstate shields in round 0); 25k+ where there is room
+    lyr.setLabeling(rule_labeling([(place_settings(8.5, "Bold", 10, True),
+                                    "\"rank\" = 1 AND \"label_force\"", "rank 1, always"),
+                                   # not forced here: overview labels are not indexed
+                                   (place_settings(8.5, "Bold", 9, False, "label_positions"),
+                                    "\"rank\" = 1 AND NOT \"label_force\"",
+                                    "rank 1 near a larger city"),
+                                   (place_settings(7, "Regular", 6), "\"rank\" = 2", "rank 2")]))
     lyr.setLabelsEnabled(True)
     L["overview_places"] = lyr
 

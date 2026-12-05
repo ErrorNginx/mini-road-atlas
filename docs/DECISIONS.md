@@ -123,3 +123,19 @@ inside it (+ buffer) before fitting (`pages.state_shrinkers_from_db`, PostGIS
 50.9 % / 39.9 % / 28.9 % MA land; 0.000 km² of MA outside all footprints; 130 places in
 overlaps, each with exactly one primary index page. The pure function stays testable:
 `shrink` is injected (tests/test_pages.py uses a synthetic L-shaped state).
+
+## D11 — City index built from the labels QGIS really printed — PRD §8.5
+
+PRD §8.5: "a place that is not labelled on the map must not appear in the index". In
+Phase 3 every shown place was force-labelled to guarantee this; around Boston that made
+labels overlap (docs/LABEL_ITERATIONS.md round 1). Now only rank-1 cities are forced
+(`label_force`, `label_positions`, round 3), smaller places are labelled where they fit,
+and the render step records which labels QGIS placed on every page
+(`QgsLayoutExporter.labelingResults()` → `output/pages/labels.json`).
+`etl/sql/95_index_printed.sql` keeps only printed places and picks the primary page among
+the pages where the label is printed (farthest from the frame edge, as before).
+`tests/test_output.py` checks every index entry against the PDF text and grid cell.
+Result 2026-12-05: 488 of 559 shown places are indexed; 71 had no room (listed in
+`output/unprinted_places.tsv` by `etl/py/printed_labels.py`; drawn as unlabelled dots).
+Consequence: `make render` must run after `make transform` before `make assemble`
+(assemble refuses otherwise); `make atlas` does this in order.

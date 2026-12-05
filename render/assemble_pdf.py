@@ -86,6 +86,10 @@ def cover_pdf(cfg: cfgmod.Config, build_date: str) -> bytes:
 # ------------------------------------------------------------------ index
 def index_rows() -> list[tuple[str, str, int, str]]:
     with psycopg.connect() as con, con.cursor() as cur:
+        cur.execute("SELECT count(*) FROM carto.place_index WHERE printed IS NULL")
+        if cur.fetchone()[0]:
+            raise SystemExit("carto.place_index has no printed-label data: run `make render` "
+                             "after `make transform`")
         cur.execute("""SELECT name, state, page_no, cell_label FROM carto.place_index
                        WHERE is_primary ORDER BY lower(name), state""")
         return cur.fetchall()

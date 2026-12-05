@@ -38,7 +38,8 @@ def main() -> int:
     psql("10_carto_init.sql")
     psql("20_boundaries.sql", states=states)
     psql("30_roads.sql", simplify_m=f["overview_simplify_m"], display_m=f["display_simplify_m"])
-    psql("40_places.sql", rank_breaks=",".join(map(str, cfg.rank_breaks)))
+    psql("40_places.sql", rank_breaks=",".join(map(str, cfg.rank_breaks)),
+         force_spacing_m=cfg.force_label_spacing_m)
     psql("50_poi.sql", poi_max_dist_m=f["poi_max_dist_m"], fuel_max_dist_m=f["fuel_max_dist_m"],
          fuel_min_spacing_m=f["fuel_min_spacing_m"])
     psql("60_water.sql", water_min_area_m2=f["water_min_area_m2"],

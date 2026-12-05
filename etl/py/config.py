@@ -55,6 +55,7 @@ class Config:
     filters: dict[str, float]
     rank_breaks: tuple[int, ...]
     max_rank_shown: int
+    force_label_spacing_m: float
     regions: tuple[Region, ...] = field(default_factory=tuple)
 
     @property
@@ -174,7 +175,8 @@ def parse(raw: Any) -> Config:
         if n is not None:
             filters[k] = n
 
-    places = _require(p, "places", root.get("places", {}), ("rank_breaks", "max_rank_shown"))
+    places = _require(p, "places", root.get("places", {}),
+                      ("rank_breaks", "max_rank_shown", "force_label_spacing_m"))
     breaks_raw = places.get("rank_breaks", [])
     breaks: list[int] = []
     if not isinstance(breaks_raw, list) or not breaks_raw:
@@ -188,6 +190,8 @@ def parse(raw: Any) -> Config:
             p.append("places.rank_breaks: must be strictly decreasing")
     max_rank = _num(p, "places.max_rank_shown", places.get("max_rank_shown"), kind=int,
                     lo=1, hi=len(breaks) + 1 if breaks else 1)
+    force_spacing = _num(p, "places.force_label_spacing_m", places.get("force_label_spacing_m"),
+                         lo=0, hi=100000)
 
     regions: list[Region] = []
     regs = root.get("regions", [])
@@ -244,7 +248,7 @@ def parse(raw: Any) -> Config:
         frame_in=frame_in, nice_scales=tuple(scales), max_scale_denom=max_scale,
         landscape_ratio=ratio, bbox_buffer=buffer, split_overlap=overlap,
         grid_cols=grid_cols, filters=filters, rank_breaks=tuple(breaks),
-        max_rank_shown=max_rank, regions=tuple(regions))
+        max_rank_shown=max_rank, force_label_spacing_m=force_spacing, regions=tuple(regions))
 
 
 def load(path: str | Path = DEFAULT_PATH) -> Config:

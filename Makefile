@@ -12,7 +12,7 @@ RUN_QGIS  := $(DIRS) $(COMPOSE) --profile qgis run --rm -T qgis
 TIMED     := scripts/timed.sh output/build_log.txt
 
 .PHONY: help build up down ps logs psql versions config-check download load transform \
-        data render assemble qa atlas clean clean-all test secret-scan hooks
+        data template render assemble qa atlas clean clean-all test secret-scan hooks
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -64,15 +64,20 @@ data: ## download + load + transform, timed
 	$(TIMED) load $(MAKE) --no-print-directory load
 	$(TIMED) transform $(MAKE) --no-print-directory transform
 
+template: ## Regenerate qgis/atlas_template.qgz from qgis/bootstrap_template.py (needs FORCE=1; overwrites GUI edits!)
+	[ "$(FORCE)" = "1" ] || { echo "Refusing: this overwrites qgis/atlas_template.qgz. Re-run with FORCE=1 only if it has no GUI edits."; exit 1; }
+	$(RUN_QGIS) python3 /work/qgis/bootstrap_template.py --force
+
 render: ## 04: validate the template, then render every page with headless QGIS
 	$(RUN_QGIS) python3 /work/qgis/check_template.py
 	$(RUN_QGIS) python3 /work/render/render_atlas.py
+	$(RUN_ETL) python -m etl.py.printed_labels
 
 assemble: ## 05: cover, index, legend, sources + map pages -> output/atlas.pdf
 	$(RUN_ETL) python -m render.assemble_pdf
 
-qa: ## 06: output QA on output/atlas.pdf (full report in Phase 4)
-	$(RUN_ETL) pytest -q -p no:cacheprovider tests/test_output.py
+qa: ## 06: output QA on output/atlas.pdf -> output/qa_report.json
+	$(RUN_ETL) pytest -q -p no:cacheprovider tests/test_output.py --qa-report output/qa_report.json
 
 atlas: ## data + render + assemble + qa, each stage timed in output/build_log.txt
 	mkdir -p output

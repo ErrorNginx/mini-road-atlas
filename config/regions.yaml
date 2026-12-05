@@ -35,6 +35,10 @@ places:
   rank_breaks: [100000, 25000, 10000]
   # Places with rank <= this are labelled on the map AND listed in the index (PRD §8.5).
   max_rank_shown: 4
+  # Rank-1 labels are always printed, except when a larger rank-1 city is closer than this
+  # (Cambridge next to Boston): then the label is placed only where there is room, so the
+  # two never overlap. Places without a printed label are left out of the index (PRD §8.5).
+  force_label_spacing_m: 10000
 
 # Regions are processed in this order; page numbers follow it.
 # Required keys: code (USPS), fips (2-digit string), name, geofabrik (extract slug), enabled.

@@ -29,7 +29,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" enabled="1" id="{7ad30d19-5659-4cd3-b258-6a6da80539d5}" locked="0" pass="0">
+        <layer class="SimpleLine" enabled="1" id="{8267f641-440b-4063-9a28-a1bb184cf5aa}" locked="0" pass="0">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -41,7 +41,7 @@
             <Option name="dash_pattern_offset_unit" type="QString" value="MM"/>
             <Option name="draw_inside_polygon" type="QString" value="0"/>
             <Option name="joinstyle" type="QString" value="bevel"/>
-            <Option name="line_color" type="QString" value="133,182,111,255,rgb:0.5215687,0.7137255,0.4352941,1"/>
+            <Option name="line_color" type="QString" value="255,158,23,255,rgb:1,0.6196079,0.0901961,1"/>
             <Option name="line_style" type="QString" value="solid"/>
             <Option name="line_width" type="QString" value="0.6"/>
             <Option name="line_width_unit" type="QString" value="MM"/>
@@ -78,15 +78,15 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" enabled="1" id="{c15af3d9-fb3c-4f46-b8db-358e0ae588f0}" locked="0" pass="0">
+        <layer class="SimpleFill" enabled="1" id="{afe35af3-f46d-4d38-b97d-78fa219a0436}" locked="0" pass="0">
           <Option type="Map">
             <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
-            <Option name="color" type="QString" value="133,182,111,255,rgb:0.5215687,0.7137255,0.4352941,1"/>
+            <Option name="color" type="QString" value="255,158,23,255,rgb:1,0.6196079,0.0901961,1"/>
             <Option name="joinstyle" type="QString" value="bevel"/>
             <Option name="offset" type="QString" value="0,0"/>
             <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
             <Option name="offset_unit" type="QString" value="MM"/>
-            <Option name="outline_color" type="QString" value="95,130,79,255,rgb:0.372549,0.509804,0.3109178,1"/>
+            <Option name="outline_color" type="QString" value="182,113,16,255,rgb:0.7142748,0.4425269,0.0644236,1"/>
             <Option name="outline_style" type="QString" value="solid"/>
             <Option name="outline_width" type="QString" value="0.2"/>
             <Option name="outline_width_unit" type="QString" value="MM"/>
@@ -111,18 +111,18 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleMarker" enabled="1" id="{a9c1b81a-1862-40d4-9d09-8ee435b7d264}" locked="0" pass="0">
+        <layer class="SimpleMarker" enabled="1" id="{a00f0b0e-acc7-4b6b-9b9c-58405827ae97}" locked="0" pass="0">
           <Option type="Map">
             <Option name="angle" type="QString" value="0"/>
             <Option name="cap_style" type="QString" value="square"/>
-            <Option name="color" type="QString" value="133,182,111,255,rgb:0.5215687,0.7137255,0.4352941,1"/>
+            <Option name="color" type="QString" value="255,158,23,255,rgb:1,0.6196079,0.0901961,1"/>
             <Option name="horizontal_anchor_point" type="QString" value="1"/>
             <Option name="joinstyle" type="QString" value="bevel"/>
             <Option name="name" type="QString" value="diamond"/>
             <Option name="offset" type="QString" value="0,0"/>
             <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
             <Option name="offset_unit" type="QString" value="MM"/>
-            <Option name="outline_color" type="QString" value="95,130,79,255,rgb:0.372549,0.509804,0.3109178,1"/>
+            <Option name="outline_color" type="QString" value="182,113,16,255,rgb:0.7142748,0.4425269,0.0644236,1"/>
             <Option name="outline_style" type="QString" value="solid"/>
             <Option name="outline_width" type="QString" value="0.2"/>
             <Option name="outline_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
@@ -145,9 +145,9 @@
     </profileMarkerSymbol>
   </elevation>
   <renderer-v2 enableorderby="0" forceraster="0" referencescale="-1" symbollevels="0" type="RuleRenderer">
-    <rules key="{d28e5c99-ed06-4b89-a676-d2f9e93a29d3}">
-      <rule filter="&quot;state&quot; = attribute(@atlas_feature, 'state') OR (attribute(@atlas_feature, 'kind') = 'overview' AND &quot;is_atlas_state&quot;)" key="{5eae9046-fc53-46d7-9dbe-5f9b16bd90ed}" label="Atlas state" symbol="0"/>
-      <rule filter="ELSE" key="{98c2accd-10b5-42f4-945a-8190dc45797b}" label="Neighbouring area" symbol="1"/>
+    <rules key="{be85c9e2-4c66-47e7-ae5a-017adc52fa2b}">
+      <rule filter="&quot;state&quot; = attribute(@atlas_feature, 'state') OR (attribute(@atlas_feature, 'kind') = 'overview' AND &quot;is_atlas_state&quot;)" key="{80df88d1-8146-4e0b-b490-769bba8b1f7a}" label="Atlas state" symbol="0"/>
+      <rule filter="ELSE" key="{7d994779-7197-473b-ac24-7ea77481badc}" label="Neighbouring area" symbol="1"/>
     </rules>
     <symbols>
       <symbol alpha="1" clip_to_extent="1" force_rhr="0" frame_rate="10" is_animated="0" name="0" type="fill">
@@ -158,7 +158,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" enabled="1" id="{6f7b8ea0-f7fc-4843-ad00-61c7692641de}" locked="0" pass="0">
+        <layer class="SimpleFill" enabled="1" id="{31508ec1-0e77-4357-8068-a4a202bc7460}" locked="0" pass="0">
           <Option type="Map">
             <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
             <Option name="color" type="QString" value="251,248,241,255,rgb:0.9843137,0.972549,0.945098,1"/>
@@ -189,7 +189,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" enabled="1" id="{203f85a2-cb8c-4ee6-b8d8-cbff422d9fb0}" locked="0" pass="0">
+        <layer class="SimpleFill" enabled="1" id="{42c4b5bb-41bb-433c-8648-5ae3400d4dcc}" locked="0" pass="0">
           <Option type="Map">
             <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
             <Option name="color" type="QString" value="231,230,226,255,rgb:0.9058824,0.9019608,0.8862745,1"/>
