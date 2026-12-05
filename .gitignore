@@ -1,0 +1,40 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+.pgpass
+*.pgpass
+pg_service.conf
+!qgis/pg_service.conf.example
+secrets/*
+!secrets/.gitkeep
+
+# --- Data & build outputs ---
+data/
+output/*
+!output/preview/
+output/preview/*
+!output/preview/*.png
+!output/preview/.gitkeep
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# --- QGIS ---
+*.qgz~
+*.qgs~
+*.qgd
+.qgis*/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store

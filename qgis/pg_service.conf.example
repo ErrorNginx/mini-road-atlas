@@ -1,0 +1,17 @@
+# PostgreSQL connection service file for the QGIS template (PRD §7.2).
+# The template only references "service=atlas", never a host or password,
+# so the same .qgz opens on the host and inside Docker unchanged.
+#
+# --- Native QGIS on the host ---
+# Copy the [atlas] block below to ~/.pg_service.conf
+# Password goes in ~/.pgpass (chmod 600), one line:
+#   localhost:5433:atlas:atlas:<POSTGRES_PASSWORD from .env>
+[atlas]
+host=localhost
+port=5433
+dbname=atlas
+user=atlas
+
+# --- Inside the qgis container ---
+# Not needed by hand: docker-compose sets PGSERVICEFILE=/work/qgis/pg_service.docker.conf
+# which defines the same service name with host=postgis port=5432.

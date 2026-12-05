@@ -1,0 +1,18 @@
+# Pinned 2026-12-05 (latest releases on PyPI with cp312 wheels).
+# pyogrio is built from source against the image's GDAL so that
+# geopandas I/O, the osgeo bindings and the ogr2ogr CLI share one libgdal.
+geopandas==1.2.1
+pyogrio==0.13.0
+shapely==2.2.0
+pandas==3.1.2
+numpy==2.5.5
+pyproj==3.8.0
+psycopg[binary]==3.3.9
+psycopg-binary==3.3.9
+SQLAlchemy==2.1.10
+PyYAML==6.0.4
+requests==2.34.2
+pypdf==7.2.0
+reportlab==5.1.3
+pymupdf==2.2
+pytest==9.2.0

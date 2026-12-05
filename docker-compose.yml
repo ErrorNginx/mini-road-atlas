@@ -1,0 +1,82 @@
+# Mini Road Atlas — local stack. Credentials come from .env (see .env.example).
+name: mini-road-atlas
+
+x-workdirs: &workdirs
+  - ./config:/work/config
+  - ./etl:/work/etl
+  - ./qgis:/work/qgis
+  - ./render:/work/render
+  - ./tests:/work/tests
+  - ./data:/work/data
+  - ./output:/work/output
+
+services:
+  postgis:
+    # PostgreSQL 18.7 + PostGIS 3.7.0, pinned by digest (checked 2026-12-05).
+    image: postgis/postgis:18-3.7@sha256:50e0ff06abeb94b6722ec9b64ae06adea4271b0c7f200934b81be72a2d7a827a
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      # Bound to localhost only; host port 5433 avoids clashing with a local Postgres.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [atlas]
+
+  etl:
+    build:
+      context: docker/etl
+    image: mini-road-atlas/etl:local
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      PGHOST: postgis
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      CENSUS_API_KEY: ${CENSUS_API_KEY:-}
+      PYTHONPATH: /work
+    volumes: *workdirs
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks: [atlas]
+
+  qgis:
+    build:
+      context: .
+      dockerfile: docker/qgis/Dockerfile
+      args:
+        # Pin pending owner approval (see docs/VERIFICATION.md §1).
+        QGIS_TAG: AWAITING-APPROVAL
+    image: mini-road-atlas/qgis:local
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      QT_QPA_PLATFORM: offscreen
+      # Service "atlas" -> host=postgis port=5432 (no secrets in that file).
+      PGSERVICEFILE: /work/qgis/pg_service.docker.conf
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PYTHONPATH: /work
+    volumes: *workdirs
+    depends_on:
+      postgis:
+        condition: service_healthy
+    # Not started by `docker compose up`; run on demand (make render / versions).
+    profiles: [qgis]
+    networks: [atlas]
+
+volumes:
+  pgdata:
+
+networks:
+  atlas:
+    name: mini-road-atlas-net

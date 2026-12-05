@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Block commits that contain secrets. Enabled with: make hooks
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/scripts/secret-scan.sh" staged

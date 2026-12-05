@@ -1,0 +1,11 @@
+# gitleaks config: default rules + project allowlist.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Example files hold placeholders, not secrets"
+paths = [
+  '''\.env\.example$''',
+  '''qgis/pg_service\.conf\.example$''',
+  '''qgis/fonts/.*\.ttf$''',
+]
