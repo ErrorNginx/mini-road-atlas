@@ -29,6 +29,10 @@ RAW = ROOT / "data" / "raw"
 MANIFEST = RAW / "manifest.json"
 CENSUS = "https://www2.census.gov/geo/tiger"
 GEOFABRIK = "https://download.geofabrik.de/north-america/us"
+# Natural Earth admin-0 countries v5.1.1 (public domain): land outside the US (Canada) as
+# grey context. Official CDN; the link on naturalearthdata.com returned HTTP 500 on
+# 2026-12-05 (docs/VERIFICATION.md §14).
+NE_COUNTRIES = "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip"
 ACS_API = "https://api.census.gov/data/{year}/acs/acs5"
 BYWAYS = ("https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/"
           "FHWA_ScenicByways_08042026_gdb/FeatureServer/0/query")
@@ -217,6 +221,8 @@ def main() -> int:
                  f"cb/us/cb_{y}_us_state_500k.zip", stats)
     cb_county = fetch_static(m, f"{CENSUS}/GENZ{y}/shp/cb_{y}_us_county_500k.zip",
                              f"cb/us/cb_{y}_us_county_500k.zip", stats)
+    print("Natural Earth countries (national):")
+    fetch_static(m, NE_COUNTRIES, "ne/ne_10m_admin_0_countries.zip", stats)
 
     for reg in cfg.enabled_regions:
         s, st = reg.fips, reg.code

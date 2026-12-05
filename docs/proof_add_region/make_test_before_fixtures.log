@@ -1,0 +1,4 @@
+mkdir -p data/raw output/preview && docker compose run --rm -T etl pytest -q -p no:cacheprovider tests
+.............................s...s...s...s...s...s...................... [ 87%]
+..........                                                               [100%]
+76 passed, 6 skipped in 9.89s

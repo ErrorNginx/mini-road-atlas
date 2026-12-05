@@ -166,3 +166,13 @@ gitleaks **v8.30.1** via Docker (`zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0�
 | EPSG:5070 | NAD83 / Conus Albers: `+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5`. Meridian convergence: Pittsfield +13.7°, Boston +15.0°, Provincetown +15.6°, Greenwich +13.5°, Providence +14.8°, Burlington VT +13.7° → pages not north-up. | [checked: pyproj 3.8.0, PROJ 9.8.1, EPSG db v12.029, 2026-12-05] |
 | EPSG:26986 | NAD83 / Massachusetts Mainland: `+proj=lcc +lat_0=41 +lon_0=-71.5 +lat_1=42.6833 +lat_2=41.7167 +x_0=200000 +y_0=750000`, metres. Convergence at the same points: −1.2°, +0.3°, +0.9°, −1.4°, +0.1°, −1.1°. | [checked: same] |
 | Decision | `atlas.crs: "EPSG:26986"` (docs/DECISIONS.md D8). Config validator accepts any projected metre CRS (checked with pyproj). | — |
+
+## 14. Natural Earth admin-0 countries (context land outside the US)
+
+| Item | Finding | Status |
+|---|---|---|
+| Why | Vermont proof (Phase 4): Canada was drawn in the sea colour because Census CB files cover the US only. | [checked: docs/proof_add_region/] |
+| Version | 5.1.1 (download page and `ne_10m_admin_0_countries.VERSION.txt` in the zip). | [checked: naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/, 2026-12-05] |
+| URL | `https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip` (HTTP 200, 4,930,492 bytes, sha256 `ce1ac703…5138a7f6`). The link on the download page (`…/http//www.naturalearthdata.com/download/…`) returned HTTP 500. | [checked: curl, 2026-12-05] |
+| License | "All versions of Natural Earth raster + vector map data found on this website are in the public domain." Credit is optional. | [checked: naturalearthdata.com/about/terms-of-use/] |
+| Fields | `ADM0_A3` (e.g. `CAN`), `NAME`; EPSG:4326. | [checked: ogrinfo] |

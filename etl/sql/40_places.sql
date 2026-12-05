@@ -46,6 +46,13 @@ FROM m
 LEFT JOIN raw.acs_population a ON a.geo_level = 'cousub' AND a.geoid = m.geoid;
 ALTER TABLE carto.places ADD PRIMARY KEY (place_id);
 
+-- Same name twice in one state (Vermont: "Barre city" and "Barre town"): add the legal
+-- type from NAMELSAD, "Barre (city)" / "Barre (town)", so the index is unambiguous.
+UPDATE carto.places p
+SET name = p.name || ' (' || lower(regexp_replace(p.namelsad, '^.* ', '')) || ')'
+WHERE EXISTS (SELECT 1 FROM carto.places o
+              WHERE o.state = p.state AND o.name = p.name AND o.place_id <> p.place_id);
+
 ALTER TABLE carto.places ADD COLUMN label_force boolean;
 UPDATE carto.places p SET label_force = p.rank = 1 AND NOT EXISTS (
   SELECT 1 FROM carto.places o

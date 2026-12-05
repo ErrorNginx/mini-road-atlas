@@ -17,6 +17,7 @@ is listed there with its URL, size and sha256.
 | ACS 5-year, B01003_001E (total population) | `https://api.census.gov/data/{Y}/acs/acs5` (API key required) | 2024 | Public domain | US Census Bureau, American Community Survey 5-year estimates | 2026-12-05 |
 | OpenStreetMap extracts (Geofabrik) | `https://download.geofabrik.de/north-america/us/{slug}/{slug}-latest.osm.pbf` | Geofabrik snapshot 2026-12-04 (`{slug}-261204.osm.pbf`) | ODbL 1.0 | Map data © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright | 2026-12-05 |
 | FHWA America's Byways (National Scenic Byways + All-American Roads) | `https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/FHWA_ScenicByways_08042026_gdb/FeatureServer/0` | updated Sept 2026 | Public domain (per item license) | Federal Highway Administration, America's Byways | 2026-12-05 (included, docs/DECISIONS.md D2) |
+| Natural Earth admin-0 countries 1:10m (land outside the US, grey context) | `https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip` | v5.1.1 | Public domain | Made with Natural Earth (credit optional) | 2026-12-05 |
 
 Fonts (not data, listed for completeness): Noto Sans v2.015, SIL OFL 1.1,
 https://github.com/notofonts/latin-greek-cyrillic/releases/tag/NotoSans-v2.015

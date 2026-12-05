@@ -216,7 +216,9 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
 
     # land: the page's own state (or every atlas state on the overview) is light,
     # everything else grey context (PRD §9.1)
-    lyr = pg_layer("land", "boundaries", "boundary_id", "MultiPolygon", where="\"kind\" = 'state'")
+    # kind 'country' = Canada (Natural Earth): without it land outside the US showed as sea
+    lyr = pg_layer("land", "boundaries", "boundary_id", "MultiPolygon",
+                   where="\"kind\" IN ('state', 'country')")
     root = QgsRuleBasedRenderer.Rule(None)
     own = QgsRuleBasedRenderer.Rule(fill(C["land"]), 0, 0,
         f"\"state\" = {atlas_state} OR ({atlas_kind} = 'overview' AND \"is_atlas_state\")",
@@ -231,8 +233,8 @@ def build_layers(project: QgsProject, cfg: cfgmod.Config) -> dict[str, QgsVector
     lyr.setRenderer(QgsSingleSymbolRenderer(fill(C["water"])))
     ws = QgsPalLayerSettings()
     # TIGER abbreviates ("Housatonic Riv", "Salem Hbr"): spell them out on the map
-    ws.fieldName = ("regexp_replace(regexp_replace(regexp_replace(\"name\", ' Riv$', ' River'), "
-                    "' Hbr$', ' Harbor'), ' Cv$', ' Cove')")
+    ws.fieldName = ("regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"name\", "
+                    "' Riv$', ' River'), ' Hbr$', ' Harbor'), ' Cv$', ' Cove'), '^Lk ', 'Lake ')")
     ws.isExpression = True
     ws.placement = Qgis.LabelPlacement.Horizontal
     ws.priority = 2

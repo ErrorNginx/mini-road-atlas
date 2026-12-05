@@ -126,8 +126,8 @@ def test_orientation_override_is_respected():
 
 def test_plan_atlas_numbers_pages_in_config_order():
     d = copy.deepcopy(BASE)
-    for r in d["regions"]:
-        r["enabled"] = True
+    for r in d["regions"]:  # independent of which regions the repo config enables
+        r["enabled"] = r["code"] in ("RI", "CT", "MA")
     cfg = cfgmod.parse(d)
     bbs = {"RI": box(70, 100), "CT": box(170, 100, x0=-200_000),
            "MA": box(300, 100, y0=80_000)}

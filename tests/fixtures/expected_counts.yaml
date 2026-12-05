@@ -19,3 +19,9 @@ MA:
   poi_keep: [40, 100]        # first run 66
   water: [580, 790]          # first run 682
   byways: [2, 7]             # first run 4
+VT:                          # locked from the Vermont proof run, 2026-12-05 (docs/proof_add_region/)
+  roads: [1200, 1650]        # first run 1432
+  places: [256, 256]         # 256 county subdivisions (cities, towns, gores, grants)
+  poi_keep: [50, 120]        # first run 84
+  water: [190, 270]          # first run 230
+  byways: [1, 3]             # first run 1

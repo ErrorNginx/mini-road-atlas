@@ -38,6 +38,9 @@ read -r XMIN YMIN XMAX YMAX < <(ogrinfo -q -ro -dialect SQLITE \
 log "context bbox lon/lat: $XMIN $YMIN $XMAX $YMAX"
 "${OGR[@]}" -nln raw.cb_state  -spat "$XMIN" "$YMIN" "$XMAX" "$YMAX" "/vsizip/$CB_STATE"
 "${OGR[@]}" -nln raw.cb_county -spat "$XMIN" "$YMIN" "$XMAX" "$YMAX" "/vsizip/$CB_COUNTY"
+# land outside the US (Canada next to Vermont), grey context only
+"${OGR[@]}" -nln raw.ne_country -spat "$XMIN" "$YMIN" "$XMAX" "$YMAX" -where "ADM0_A3 <> 'USA'" \
+  "/vsizip/$RAW/ne/ne_10m_admin_0_countries.zip/ne_10m_admin_0_countries.shp"
 
 # --- per region ------------------------------------------------------------------
 for line in "${REGIONS[@]}"; do
