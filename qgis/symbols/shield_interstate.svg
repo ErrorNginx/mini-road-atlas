@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generic shield (Mini Road Atlas): dark rounded rectangle. Deliberately NOT the official
+     Interstate shield. Parametrizable in QGIS: fill, outline, outline-width. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60" preserveAspectRatio="none">
+  <rect x="2" y="2" width="96" height="56" rx="14" ry="14"
+        fill="param(fill) #2b3440" stroke="param(outline) #ffffff" stroke-width="param(outline-width) 4"/>
+</svg>

@@ -64,8 +64,9 @@ data: ## download + load + transform, timed
 	$(TIMED) load $(MAKE) --no-print-directory load
 	$(TIMED) transform $(MAKE) --no-print-directory transform
 
-render: ## 04: render atlas pages with headless QGIS (Phase 2)
-	echo "TODO (Phase 2): qgis/check_template.py + render/render_atlas.py"
+render: ## 04: validate the template, then render every page with headless QGIS
+	$(RUN_QGIS) python3 /work/qgis/check_template.py
+	$(RUN_QGIS) python3 /work/render/render_atlas.py
 
 assemble: ## 05: cover, index, attribution, merge into output/atlas.pdf (Phase 3)
 	echo "TODO (Phase 3): render/assemble_pdf.py"

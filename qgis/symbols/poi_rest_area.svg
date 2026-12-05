@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Rest area icon (Mini Road Atlas): rounded square with a simple tree. No text, so it does
+     not depend on fonts. Parametrizable: fill, outline. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <rect x="1.5" y="1.5" width="37" height="37" rx="7" fill="param(fill) #3f7d4e"
+        stroke="param(outline) #ffffff" stroke-width="param(outline-width) 3"/>
+  <polygon points="20,7 30,23 10,23" fill="#ffffff"/>
+  <rect x="18" y="23" width="4" height="10" fill="#ffffff"/>
+</svg>
