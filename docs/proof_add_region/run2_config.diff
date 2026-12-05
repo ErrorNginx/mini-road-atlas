@@ -1,0 +1,14 @@
+# git diff --stat (whole repo, excluding the proof folder itself)
+ config/regions.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/regions.yaml b/config/regions.yaml
+index 033155b..e267d30 100644
+--- a/config/regions.yaml
++++ b/config/regions.yaml
+@@ -49,4 +49,4 @@ regions:
+   - {code: RI, fips: "44", name: Rhode Island, geofabrik: rhode-island, enabled: true}
+   - {code: CT, fips: "09", name: Connecticut,  geofabrik: connecticut,  enabled: true}
+   - {code: MA, fips: "25", name: Massachusetts, geofabrik: massachusetts, enabled: true}
+-  # - {code: VT, fips: "50", name: Vermont, geofabrik: vermont, enabled: false}
++  - {code: VT, fips: "50", name: Vermont, geofabrik: vermont, enabled: true}

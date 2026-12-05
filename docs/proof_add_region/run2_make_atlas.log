@@ -1,0 +1,266 @@
+mkdir -p output
+echo "=== make atlas $(date -Iseconds) ===" >> output/build_log.txt
+scripts/timed.sh output/build_log.txt data make --no-print-directory data
+scripts/timed.sh output/build_log.txt render make --no-print-directory render
+scripts/timed.sh output/build_log.txt assemble make --no-print-directory assemble
+scripts/timed.sh output/build_log.txt qa make --no-print-directory qa
+mkdir -p output
+scripts/timed.sh output/build_log.txt download make --no-print-directory download
+scripts/timed.sh output/build_log.txt load make --no-print-directory load
+scripts/timed.sh output/build_log.txt transform make --no-print-directory transform
+mkdir -p data/raw output/preview && docker compose run --rm -T etl python -m etl.py.download
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-etl-run-2f19194cf6a3 Creating 
+ Container mini-road-atlas-etl-run-2f19194cf6a3 Created 
+Cartographic Boundary (national):
+  skip  cb/us/cb_2024_us_state_500k.zip
+  skip  cb/us/cb_2024_us_county_500k.zip
+Natural Earth countries (national):
+  skip  ne/ne_10m_admin_0_countries.zip
+RI (Rhode Island):
+  skip  tiger/prisecroads/RI/tl_2024_44_prisecroads.zip
+  skip  tiger/cousub/RI/tl_2024_44_cousub.zip
+  skip  tiger/place/RI/tl_2024_44_place.zip
+  skip  tiger/areawater/RI/tl_2024_44001_areawater.zip
+  skip  tiger/featnames/RI/tl_2024_44001_featnames.zip
+  skip  tiger/areawater/RI/tl_2024_44003_areawater.zip
+  skip  tiger/featnames/RI/tl_2024_44003_featnames.zip
+  skip  tiger/areawater/RI/tl_2024_44005_areawater.zip
+  skip  tiger/featnames/RI/tl_2024_44005_featnames.zip
+  skip  tiger/areawater/RI/tl_2024_44007_areawater.zip
+  skip  tiger/featnames/RI/tl_2024_44007_featnames.zip
+  skip  tiger/areawater/RI/tl_2024_44009_areawater.zip
+  skip  tiger/featnames/RI/tl_2024_44009_featnames.zip
+  skip  osm/RI/rhode-island-latest.osm.pbf (rhode-island-261204.osm.pbf)
+  same  acs/RI/acs5_2024_cousub.csv
+  same  acs/RI/acs5_2024_place.csv
+  same  byways/RI/byways.geojson
+CT (Connecticut):
+  skip  tiger/prisecroads/CT/tl_2024_09_prisecroads.zip
+  skip  tiger/cousub/CT/tl_2024_09_cousub.zip
+  skip  tiger/place/CT/tl_2024_09_place.zip
+  skip  tiger/areawater/CT/tl_2024_09110_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09110_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09120_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09120_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09130_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09130_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09140_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09140_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09150_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09150_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09160_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09160_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09170_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09170_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09180_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09180_featnames.zip
+  skip  tiger/areawater/CT/tl_2024_09190_areawater.zip
+  skip  tiger/featnames/CT/tl_2024_09190_featnames.zip
+  skip  osm/CT/connecticut-latest.osm.pbf (connecticut-261204.osm.pbf)
+  same  acs/CT/acs5_2024_cousub.csv
+  same  acs/CT/acs5_2024_place.csv
+  same  byways/CT/byways.geojson
+MA (Massachusetts):
+  skip  tiger/prisecroads/MA/tl_2024_25_prisecroads.zip
+  skip  tiger/cousub/MA/tl_2024_25_cousub.zip
+  skip  tiger/place/MA/tl_2024_25_place.zip
+  skip  tiger/areawater/MA/tl_2024_25001_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25001_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25003_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25003_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25005_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25005_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25007_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25007_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25009_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25009_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25011_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25011_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25013_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25013_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25015_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25015_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25017_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25017_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25019_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25019_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25021_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25021_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25023_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25023_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25025_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25025_featnames.zip
+  skip  tiger/areawater/MA/tl_2024_25027_areawater.zip
+  skip  tiger/featnames/MA/tl_2024_25027_featnames.zip
+  skip  osm/MA/massachusetts-latest.osm.pbf (massachusetts-261204.osm.pbf)
+  same  acs/MA/acs5_2024_cousub.csv
+  same  acs/MA/acs5_2024_place.csv
+  same  byways/MA/byways.geojson
+VT (Vermont):
+  skip  tiger/prisecroads/VT/tl_2024_50_prisecroads.zip
+  skip  tiger/cousub/VT/tl_2024_50_cousub.zip
+  skip  tiger/place/VT/tl_2024_50_place.zip
+  skip  tiger/areawater/VT/tl_2024_50001_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50001_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50003_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50003_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50005_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50005_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50007_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50007_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50009_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50009_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50011_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50011_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50013_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50013_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50015_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50015_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50017_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50017_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50019_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50019_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50021_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50021_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50023_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50023_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50025_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50025_featnames.zip
+  skip  tiger/areawater/VT/tl_2024_50027_areawater.zip
+  skip  tiger/featnames/VT/tl_2024_50027_featnames.zip
+  skip  osm/VT/vermont-latest.osm.pbf (vermont-261204.osm.pbf)
+  same  acs/VT/acs5_2024_cousub.csv
+  same  acs/VT/acs5_2024_place.csv
+  same  byways/VT/byways.geojson
+done: 0 downloaded, 115 unchanged, 41.1s
+2026-12-05T22:29:09+07:00	stage=download	status=ok	seconds=42.0
+mkdir -p data/raw output/preview && docker compose run --rm -T etl etl/load.sh
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-etl-run-c0c23f186806 Creating 
+ Container mini-road-atlas-etl-run-c0c23f186806 Created 
+[load 15:29:09] schema raw (re)created
+[load 15:29:09] context bbox lon/lat: -75.227775 39.480144 -68.428393 46.516659
+[load 15:29:10] RI: TIGER roads, cousub, place
+[load 15:29:10] RI: TIGER areawater
+[load 15:29:11] RI: TIGER featnames (all names per edge, no geometry)
+[load 15:29:12] RI: OSM filter (osmium) + load
+[load 15:29:13] RI: ACS population
+[load 15:29:14] RI: byways
+[load 15:29:14] CT: TIGER roads, cousub, place
+[load 15:29:14] CT: TIGER areawater
+[load 15:29:15] CT: TIGER featnames (all names per edge, no geometry)
+[load 15:29:16] CT: OSM filter (osmium) + load
+[load 15:29:20] CT: ACS population
+[load 15:29:20] CT: byways
+[load 15:29:21] MA: TIGER roads, cousub, place
+[load 15:29:21] MA: TIGER areawater
+[load 15:29:23] MA: TIGER featnames (all names per edge, no geometry)
+[load 15:29:25] MA: OSM filter (osmium) + load
+[load 15:29:30] MA: ACS population
+[load 15:29:30] MA: byways
+[load 15:29:30] VT: TIGER roads, cousub, place
+[load 15:29:31] VT: TIGER areawater
+[load 15:29:32] VT: TIGER featnames (all names per edge, no geometry)
+[load 15:29:34] VT: OSM filter (osmium) + load
+[load 15:29:36] VT: ACS population
+[load 15:29:36] VT: byways
+[load 15:29:37] row counts:
+acs_population	1506
+byways	8
+cb_county	130
+cb_state	9
+ne_country	1
+osm_multipolygons	38969
+osm_points	3777
+tiger_areawater	45250
+tiger_cousub	827
+tiger_featnames	1432647
+tiger_place	679
+tiger_roads	11942
+2026-12-05T22:29:38+07:00	stage=load	status=ok	seconds=29.4
+mkdir -p data/raw output/preview && docker compose run --rm -T etl python -m etl.py.transform
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-etl-run-8375cfacb9ab Creating 
+ Container mini-road-atlas-etl-run-8375cfacb9ab Created 
+transform for: RI,CT,MA,VT in EPSG:26986
+  10_carto_init.sql           0.0s
+  20_boundaries.sql           0.4s
+  30_roads.sql                2.8s
+  40_places.sql               0.7s
+  50_poi.sql                  8.4s
+  60_water.sql                1.7s
+  70_byways.sql               0.1s
+  p  2 overview Overview                         portrait  1:2,000,000  393.7 x  469.9 km  grid 8x10
+  p  3 state    Rhode Island                     portrait  1:  500,000   98.4 x  117.5 km  grid 8x10
+  p  4 state    Connecticut                      landscape 1:  750,000  195.3 x  128.6 km  grid 8x5
+  p  5 state    Massachusetts — West             landscape 1:  750,000  195.3 x  128.6 km  grid 8x5
+  p  6 state    Massachusetts — Northeast        landscape 1:  750,000  195.3 x  128.6 km  grid 8x5
+  p  7 state    Massachusetts — Southeast        landscape 1:  750,000  195.3 x  128.6 km  grid 8x5
+  p  8 state    Vermont — Northwest              portrait  1:  750,000  147.6 x  176.2 km  grid 8x10
+  p  9 state    Vermont — Northeast              portrait  1:  750,000  147.6 x  176.2 km  grid 8x10
+  p 10 state    Vermont — South                  portrait  1:  750,000  147.6 x  176.2 km  grid 8x10
+  pages.py                    0.1s
+  80_grid_cells.sql           0.2s
+  90_place_index.sql          0.1s
+psql:/work/etl/sql/99_finalize.sql:10: NOTICE:  relation "atlas_pages_footprint_gix" already exists, skipping
+  99_finalize.sql             3.3s
+2026-12-05T22:29:56+07:00	stage=transform	status=ok	seconds=18.5
+2026-12-05T22:29:56+07:00	stage=data	status=ok	seconds=89.9
+mkdir -p data/raw output/preview && docker compose --profile qgis run --rm -T qgis python3 /work/qgis/check_template.py
+mkdir -p data/raw output/preview && docker compose --profile qgis run --rm -T qgis python3 /work/render/render_atlas.py
+mkdir -p data/raw output/preview && docker compose run --rm -T etl python -m etl.py.printed_labels
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-qgis-run-28d7e5ef55c2 Creating 
+ Container mini-road-atlas-qgis-run-28d7e5ef55c2 Created 
+fonts used: Noto Sans
+check_template OK: 5 layouts, 15 layers, service 'atlas' only, fonts installed, relative paths, frame = config
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-qgis-run-2d994dcb5254 Creating 
+ Container mini-road-atlas-qgis-run-2d994dcb5254 Created 
+  p_002.pdf  overview_portrait      0.75s
+  (no pages for overview_landscape)
+  p_003.pdf  atlas_portrait         3.06s
+  p_008.pdf  atlas_portrait         1.36s
+  p_009.pdf  atlas_portrait         1.05s
+  p_010.pdf  atlas_portrait         1.29s
+  p_004.pdf  atlas_landscape        5.46s
+  p_005.pdf  atlas_landscape        4.40s
+  p_006.pdf  atlas_landscape        3.04s
+  p_007.pdf  atlas_landscape        2.82s
+  legend.pdf      legend                 0.01s
+rendered 10 files in 24.0s with QGIS 4.4.0-Auckland
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-etl-run-54d4f3d1f6c7 Creating 
+ Container mini-road-atlas-etl-run-54d4f3d1f6c7 Created 
+printed labels: 1232 on 9 pages; index: 730 entries (85 of 815 shown places not printed for lack of room: unprinted_places.tsv)
+2026-12-05T22:30:25+07:00	stage=render	status=ok	seconds=28.2
+mkdir -p data/raw output/preview && docker compose run --rm -T etl python -m render.assemble_pdf
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-etl-run-319749951a7b Creating 
+ Container mini-road-atlas-etl-run-319749951a7b Created 
+wrote output/atlas.pdf: 17 pages (maps 2–10, index 5 p, 730 entries), 15.81 MB
+2026-12-05T22:30:28+07:00	stage=assemble	status=ok	seconds=3.8
+mkdir -p data/raw output/preview && docker compose run --rm -T etl pytest -q -p no:cacheprovider tests/test_output.py --qa-report output/qa_report.json
+ Container mini-road-atlas-postgis-1 Running 
+ Container mini-road-atlas-postgis-1 Waiting 
+ Container mini-road-atlas-postgis-1 Healthy 
+ Container mini-road-atlas-etl-run-8f84194a0c7a Creating 
+ Container mini-road-atlas-etl-run-8f84194a0c7a Created 
+........                                                                 [100%]
+8 passed in 8.15s
+2026-12-05T22:30:37+07:00	stage=qa	status=ok	seconds=8.7

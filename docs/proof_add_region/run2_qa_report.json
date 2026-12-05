@@ -1,0 +1,166 @@
+{
+  "generated": "2026-12-05T15:30:37+0000",
+  "result": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "status": "pass",
+  "pdf": {
+    "pages": 17,
+    "size_mb": 15.81,
+    "fonts": [
+      "NotoSans-Bold",
+      "NotoSans-Condensed",
+      "NotoSans-CondensedBold",
+      "NotoSans-Italic",
+      "NotoSans-Regular"
+    ],
+    "assemble_log": {
+      "file": "output/atlas.pdf",
+      "pages": 17,
+      "map_pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "index_pages": 5,
+      "index_entries": 730,
+      "size_bytes": 15812204,
+      "built": "2026-12-05"
+    },
+    "render_log": {
+      "qgis": "4.4.0-Auckland",
+      "seconds_total": 24.0,
+      "pages": [
+        {
+          "page_no": 2,
+          "layout": "overview_portrait",
+          "file": "p_002.pdf",
+          "seconds": 0.75
+        },
+        {
+          "page_no": 3,
+          "layout": "atlas_portrait",
+          "file": "p_003.pdf",
+          "seconds": 3.06
+        },
+        {
+          "page_no": 8,
+          "layout": "atlas_portrait",
+          "file": "p_008.pdf",
+          "seconds": 1.36
+        },
+        {
+          "page_no": 9,
+          "layout": "atlas_portrait",
+          "file": "p_009.pdf",
+          "seconds": 1.05
+        },
+        {
+          "page_no": 10,
+          "layout": "atlas_portrait",
+          "file": "p_010.pdf",
+          "seconds": 1.29
+        },
+        {
+          "page_no": 4,
+          "layout": "atlas_landscape",
+          "file": "p_004.pdf",
+          "seconds": 5.46
+        },
+        {
+          "page_no": 5,
+          "layout": "atlas_landscape",
+          "file": "p_005.pdf",
+          "seconds": 4.4
+        },
+        {
+          "page_no": 6,
+          "layout": "atlas_landscape",
+          "file": "p_006.pdf",
+          "seconds": 3.04
+        },
+        {
+          "page_no": 7,
+          "layout": "atlas_landscape",
+          "file": "p_007.pdf",
+          "seconds": 2.82
+        },
+        {
+          "page_no": null,
+          "layout": "legend",
+          "file": "legend.pdf",
+          "seconds": 0.01
+        }
+      ]
+    }
+  },
+  "build": {
+    "started": "2026-12-05T22:28:26+07:00",
+    "stage_seconds": {
+      "download": 42.0,
+      "load": 29.4,
+      "transform": 18.5,
+      "data": 89.9,
+      "render": 28.2,
+      "assemble": 3.8
+    }
+  },
+  "tests": [
+    {
+      "test": "test_page_count",
+      "outcome": "passed",
+      "seconds": 0.02,
+      "message": null
+    },
+    {
+      "test": "test_page_size_and_orientation",
+      "outcome": "passed",
+      "seconds": 0.0,
+      "message": null
+    },
+    {
+      "test": "test_only_embedded_noto_fonts",
+      "outcome": "passed",
+      "seconds": 0.0,
+      "message": null
+    },
+    {
+      "test": "test_osm_attribution_on_every_map_page",
+      "outcome": "passed",
+      "seconds": 0.6,
+      "message": null
+    },
+    {
+      "test": "test_map_pages_are_vector",
+      "outcome": "passed",
+      "seconds": 5.54,
+      "message": null
+    },
+    {
+      "test": "test_sampled_index_entries_appear_on_their_page",
+      "outcome": "passed",
+      "seconds": 0.72,
+      "message": null
+    },
+    {
+      "test": "test_every_index_entry_is_printed_in_its_cell",
+      "outcome": "passed",
+      "seconds": 1.09,
+      "message": null
+    },
+    {
+      "test": "test_file_size_is_reported",
+      "outcome": "passed",
+      "seconds": 0.0,
+      "message": null
+    }
+  ]
+}

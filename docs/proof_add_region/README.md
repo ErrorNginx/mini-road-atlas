@@ -2,10 +2,16 @@
 
 PRD §12 / Phase 4 task 3. Rule: change only `config/regions.yaml`, run `make atlas`.
 
+## Decision
+
+The owner chose on 2026-12-05 to keep Vermont disabled in the final atlas (PRD K1:
+RI, CT, MA); the VT line in `config/regions.yaml` is a comment again. Fixtures for VT stay
+in the tests, so re-enabling it is still a one-line change.
+
 ## Run 1 — 2026-12-05 21:57 (commit 9f18270 + config change)
 
-- Diff: [config.diff](config.diff) (one line in `config/regions.yaml`).
-- `make atlas` finished without any other change: [make_atlas.log](make_atlas.log).
+- Diff: [config.diff](run1_config.diff) (one line in `config/regions.yaml`).
+- `make atlas` finished without any other change: [make_atlas.log](run1_make_atlas.log).
   Download 1286.7 s (Geofabrik served the Vermont extract at about 40 KB/s that evening),
   load 42.8 s, transform 20.0 s, render 35.7 s, assemble 4.3 s, qa 10.3 s (8 passed).
   17 pages, Vermont = 3 portrait pages at 1:750,000 (Northwest, Northeast, South),
@@ -25,4 +31,18 @@ PRD §12 / Phase 4 task 3. Rule: change only `config/regions.yaml`, run `make at
 
 ## Run 2 — after the fixes
 
-RUN2_PLACEHOLDER
+2026-12-05 22:28, after commit 01da6e5 (fixes above, VT disabled again), then only the
+config line was changed again.
+
+- Diff: [run2_config.diff](run2_config.diff): outside this folder only
+  `config/regions.yaml` changed (1 line).
+- `make atlas`: [run2_make_atlas.log](run2_make_atlas.log), no manual step. Download
+  42.0 s (0 downloaded, 115 unchanged: the VT files came from run 1), load 29.4 s, transform 18.5 s, render
+  28.2 s, assemble 3.8 s, qa 8.7 s (8 passed) — 1 min 30 s for data, 2 min 11 s in total.
+- `make test`: [run2_make_test.log](run2_make_test.log), 83 passed.
+- QA report: [run2_qa_report.json](run2_qa_report.json).
+- Result: 17 pages, 15.81 MB; Vermont pages 8–10; index 730 entries; 85 of 815 shown
+  towns not printed for lack of room.
+- Previews: [run2_overview_with_vt.png](run2_overview_with_vt.png),
+  [run2_vt_northwest.png](run2_vt_northwest.png), [run2_vt_south.png](run2_vt_south.png)
+  (Canada now grey context; compare [run1_vt_northwest.png](run1_vt_northwest.png)).
